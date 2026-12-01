@@ -168,6 +168,10 @@ Diagnosed and fixed the nonfunctional "On the way" button and geolocation state 
 - **Playwright Multi-Viewport QA (clean Chromium)**: Verified `0` horizontal overflow and exact widths (`360px`→`328px` hero, `390px`→`358px`, `430px`→`398px`, `768px`→`736px`, `1440px`→`1132px`) with fixed topbar and bottom nav across `/app`, `/app/schedule`, `/app/tasks`, and `/app/finances`.
 - **Automated verification**: **158 passed, 2 skipped in 11.29s** (`pytest`).
 
+### 2026-12-01 Vercel Entrypoint Import Collision Fix (`app.py` -> `server.py`)
+- **Root cause**: Root `app.py` was loaded by Vercel as module `app`, shadowing the `app/` package and causing `ImportError: cannot import name 'create_app' from 'app' (/var/task/app.py)`.
+- **Fix**: Removed root `app.py`, kept `server.py` (`from app import create_app; app = create_app()`), updated `vercel.json` (`functions["server.py"]` + `rewrites` to `/server.py` excluding `/static/*`, `/sw.js`, `/favicon.ico`), updated `tests/test_postgres_compat.py`, and verified clean `import server` + `158 passed, 2 skipped in 12.12s`.
+
 
 ## 2026-12-01 Neon deployment compatibility revision (verification pending)
 

@@ -32,7 +32,9 @@ def test_vercel_wsgi_entrypoint_imports_without_starting_server(monkeypatch, tmp
     monkeypatch.setattr(app, "create_app", lambda: real_factory({"TESTING": True, "SECRET_KEY": "test", "PRODUCTION": False, "DATABASE": str(tmp_path / "wsgi.sqlite")}))
     import importlib.util
     from pathlib import Path
-    spec = importlib.util.spec_from_file_location('unisync_wsgi', str(Path(__file__).resolve().parent.parent / 'app.py'))
+    root = Path(__file__).resolve().parent.parent
+    assert not (root / 'app.py').exists(), 'Root app.py collides with app/ package on Vercel'
+    spec = importlib.util.spec_from_file_location('unisync_wsgi', str(root / 'server.py'))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     assert hasattr(mod, 'app')
