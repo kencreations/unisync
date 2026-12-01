@@ -515,8 +515,9 @@ if (fileInput) {
       $('#upload-status').textContent = 'Please choose a schedule document first.';
       return;
     }
-    if (selectedFile.size > 10 * 1024 * 1024) {
-      $('#upload-status').textContent = 'Maximum file size is 10 MB.';
+    const maxMb = Number($('#schedule-file').dataset.maxMb || 10);
+    if (selectedFile.size > maxMb * 1024 * 1024) {
+      $('#upload-status').textContent = `Maximum file size is ${maxMb} MB.`;
       return;
     }
 

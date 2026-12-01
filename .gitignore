@@ -21,3 +21,9 @@ node_modules/
 *-debug.log
 firebase-debug.log
 .firebase/
+
+# Private local fixtures and generated deployment files
+tests/fixtures/*.pdf
+public/
+.env*
+!.env.example

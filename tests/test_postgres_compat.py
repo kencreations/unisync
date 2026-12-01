@@ -1,4 +1,3 @@
-import os
 import pytest
 from app import create_app
 from app.database import _translate_sql, POSTGRES_SCHEMA, PostgresStore
@@ -27,7 +26,10 @@ def test_postgres_schema_contains_required_tables_and_indexes():
         assert required in POSTGRES_SCHEMA
 
 
-def test_vercel_wsgi_entrypoint_imports_without_starting_server():
+def test_vercel_wsgi_entrypoint_imports_without_starting_server(monkeypatch, tmp_path):
+    import app
+    real_factory = app.create_app
+    monkeypatch.setattr(app, "create_app", lambda: real_factory({"TESTING": True, "SECRET_KEY": "test", "PRODUCTION": False, "DATABASE": str(tmp_path / "wsgi.sqlite")}))
     import importlib.util
     from pathlib import Path
     spec = importlib.util.spec_from_file_location('unisync_wsgi', str(Path(__file__).resolve().parent.parent / 'app.py'))
@@ -38,9 +40,20 @@ def test_vercel_wsgi_entrypoint_imports_without_starting_server():
     assert res.status_code == 200
 
 
-@pytest.mark.skipif(not os.getenv('TEST_DATABASE_URL'), reason='Set TEST_DATABASE_URL to test against a live PostgreSQL instance')
-def test_live_postgres_store_roundtrip():
-    pg = PostgresStore(os.environ['TEST_DATABASE_URL'])
-    uid = 'pg-smoke-test-user'
-    pg.save_profile(uid, {'email': 'pgtest@example.com', 'onboarding_complete': True})
-    assert pg.profile(uid)['email'] == 'pgtest@example.com'
+def test_production_runtime_uses_pooled_url_without_schema_changes(monkeypatch):
+    calls = []
+    monkeypatch.setattr(PostgresStore, '__init__', lambda self, dsn, initialize=True: calls.append((dsn, initialize)))
+    app = create_app({'TESTING': True, 'PRODUCTION': True, 'SECRET_KEY': 'synthetic-secret',
+                      'DATABASE_URL': 'postgresql://runtime.example/test',
+                      'DATABASE_URL_UNPOOLED': 'postgresql://migration.example/test'})
+    assert calls == [('postgresql://runtime.example/test', False)]
+    assert app.config['SESSION_COOKIE_SECURE'] is True
+    assert app.config['UPLOAD_MAX_MB'] == 4
+
+
+def test_local_database_config_takes_precedence_over_neon(tmp_path):
+    from app.database import SQLiteStore
+    app = create_app({'TESTING': True, 'PRODUCTION': False, 'SECRET_KEY': 'test',
+                      'DATABASE': str(tmp_path / 'local.sqlite'),
+                      'DATABASE_URL': 'postgresql://unused.example/test'})
+    assert isinstance(app.extensions['store'], SQLiteStore)

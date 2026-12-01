@@ -28,11 +28,12 @@ def rate_limit():
     now = time.time()
     with store().connect() as db:
         db.execute('BEGIN IMMEDIATE')
+        if hasattr(store(),'dsn'):db.execute('SELECT pg_advisory_xact_lock(hashtext(?))',(key,))
         row = db.execute('SELECT * FROM auth_attempts WHERE key=?', (key,)).fetchone()
         if row and now-row['started'] < 300 and row['count'] >= 20:
             return False
         if not row or now-row['started'] >= 300:
-            db.execute('INSERT OR REPLACE INTO auth_attempts VALUES(?,?,1)', (key, now))
+            db.execute('INSERT INTO auth_attempts VALUES(?,?,1) ON CONFLICT(key) DO UPDATE SET started=excluded.started,count=1', (key, now))
         else:
             db.execute('UPDATE auth_attempts SET count=count+1 WHERE key=?', (key,))
     return True
@@ -66,6 +67,7 @@ def password_login():
 def session_login():
     from firebase_admin import auth
     from firebase_admin.exceptions import FirebaseError
+    from google.auth.exceptions import DefaultCredentialsError
     if not rate_limit():
         return {'error': 'Too many attempts. Try again in five minutes.'}, 429
     started = time.perf_counter()
@@ -84,7 +86,11 @@ def session_login():
         try:
             firebase_admin.get_app()
         except ValueError:
-            firebase_admin.initialize_app(options={'projectId': current_app.config['FIREBASE_PROJECT_ID']})
+            import os
+            from firebase_admin import credentials
+            credential_json=os.getenv('FIREBASE_SERVICE_ACCOUNT_JSON','').strip()
+            credential=credentials.Certificate(json.loads(credential_json)) if credential_json else None
+            firebase_admin.initialize_app(credential,options={'projectId': current_app.config['FIREBASE_PROJECT_ID']})
         mark('initialize')
         decoded = auth.verify_id_token(token, check_revoked=True, clock_skew_seconds=30)
         mark('verify_token')
@@ -102,7 +108,7 @@ def session_login():
                 return {'error': 'This email already belongs to another account. Use your original sign-in method (email and password); accounts were not merged.'}, 409
         profile = store().profile(uid)
         mark('lookup')
-        if not profile:
+        if not profile and current_app.config.get('LEGACY_FIREBASE_IMPORT_ENABLED'):
             profile = current_app.extensions['legacy_store'].profile(uid)
             if profile:
                 profile = dict(profile, migration_pending=True)
@@ -128,8 +134,10 @@ def session_login():
         return response
     except sqlite3.IntegrityError:
         return {'error': 'This identity belongs to another account. Use the original sign-in method; accounts were not merged.'}, 409
+    except DefaultCredentialsError:
+        return {'error': 'Google sign-in server credentials are not configured.'}, 503
     except (FirebaseError, ValueError) as exc:
-        current_app.logger.warning('Google session verification failed: %s: %s', type(exc).__name__, exc)
+        current_app.logger.warning('Google session verification failed: %s', type(exc).__name__)
         return {'error': 'Unable to verify sign-in. Please try again.'}, 401
 
 @bp.post('/auth/logout')
@@ -205,10 +213,11 @@ def reset_request():
         row=db.execute('SELECT uid,password_hash FROM users WHERE email=?',(email,)).fetchone()
     if not row or not row['password_hash']:
         return {'firebaseRequired':True}
-    if not os.getenv('SMTP_HOST') or not os.getenv('PUBLIC_BASE_URL'):
+    base_url=current_app.config.get('APP_BASE_URL') or os.getenv('PUBLIC_BASE_URL','')
+    if not os.getenv('SMTP_HOST') or not base_url:
         return {'error':'Password recovery email is not configured. Contact the deployment operator.'},503
     token=URLSafeTimedSerializer(current_app.secret_key,salt='password-reset').dumps({'uid':row['uid'],'version':sha256(row['password_hash'].encode()).hexdigest()})
-    link=os.environ['PUBLIC_BASE_URL'].rstrip('/')+'/reset-password?token='+token
+    link=base_url.rstrip('/')+'/reset-password?token='+token
     message=EmailMessage();message['Subject']='Reset your UniSync password';message['From']=os.getenv('SMTP_FROM',os.getenv('SMTP_USER',''));message['To']=email
     message.set_content('Use this link within 30 minutes to reset your password:\n'+link+'\nIgnore this message if you did not request it.')
     try:

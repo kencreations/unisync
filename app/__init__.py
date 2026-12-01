@@ -15,6 +15,10 @@ def create_app(test_config=None):
         secret_path.parent.mkdir(parents=True, exist_ok=True)
         if not secret_path.exists(): secret_path.write_text(secrets.token_hex(32))
         app.config['SECRET_KEY'] = secret_path.read_text().strip()
+    app.config['SESSION_COOKIE_SECURE'] = bool(app.config['PRODUCTION'])
+    app.config['UPLOAD_MAX_MB'] = 4 if app.config['PRODUCTION'] else 10
+    if app.config['PRODUCTION']:
+        app.config['MAX_CONTENT_LENGTH'] = 4 * 1024 * 1024 + 128 * 1024
     from .services.firebase_service import FirebaseStore
     from .database import SQLiteStore, PostgresStore
     app.extensions['legacy_store'] = FirebaseStore(app.config)
@@ -22,14 +26,14 @@ def create_app(test_config=None):
         app.extensions['store'] = app.config['STORE']
     elif app.config.get('DATABASE'):
         app.extensions['store'] = SQLiteStore(app.config['DATABASE'])
-    elif app.config.get('DATABASE_URL'):
-        app.extensions['store'] = PostgresStore(app.config['DATABASE_URL'])
+    elif app.config.get('DATABASE_URL') and (app.config['PRODUCTION'] or app.config.get('DATABASE_BACKEND') == 'postgres'):
+        app.extensions['store'] = PostgresStore(app.config['DATABASE_URL'], initialize=False)
     elif app.config.get('PRODUCTION'):
         raise RuntimeError('DATABASE_URL is required in production. Refusing to use ephemeral SQLite.')
     else:
         app.extensions['store'] = SQLiteStore(app.instance_path + '/unisync.sqlite3')
     app.extensions['directory'] = app.extensions['store'] if hasattr(app.extensions['store'], 'connect') else SQLiteStore(app.instance_path + '/directory-test.sqlite3')
-    if not app.config.get('TESTING'):
+    if not app.config.get('TESTING') and not isinstance(app.extensions['store'], PostgresStore):
         from .school_directory import load_directory
         with app.extensions['directory'].connect() as db:
             has_directory = db.execute('SELECT 1 FROM schools LIMIT 1').fetchone()
@@ -69,8 +73,25 @@ def create_app(test_config=None):
             h, rem = divmod(m, 60)
             return f'{h}h {rem}m' if rem else f'{h}h'
         return f'{m}m'
+    def _short_date(iso_str):
+        if not iso_str:
+            return 'No date'
+        try:
+            from datetime import date as _date, timedelta as _td
+            d = _date.fromisoformat(str(iso_str)[:10])
+            today_d = datetime.now(ZoneInfo('Asia/Manila')).date()
+            if d == today_d:
+                return 'Today'
+            if d == today_d + _td(days=1):
+                return 'Tomorrow'
+            if d == today_d - _td(days=1):
+                return 'Yesterday'
+            return d.strftime('%b %d').replace(' 0', ' ')
+        except ValueError:
+            return str(iso_str)
     app.jinja_env.filters['peso'] = lambda value: f'₱{value / 100:,.2f}'
     app.jinja_env.filters['duration_hm'] = _duration_hm
+    app.jinja_env.filters['short_date'] = _short_date
     app.jinja_env.filters['time12'] = format_time_12h
     app.jinja_env.filters['time_range'] = format_time_range
     app.jinja_env.filters['ampm'] = format_time_ampm

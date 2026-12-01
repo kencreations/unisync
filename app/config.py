@@ -3,9 +3,12 @@ from dotenv import load_dotenv
 load_dotenv()
 class Config:
     SECRET_KEY = os.getenv('SECRET_KEY')
-    PRODUCTION = os.getenv('APP_ENV') == 'production' or os.getenv('VERCEL_ENV') == 'production'
+    PRODUCTION = os.getenv('APP_ENV') == 'production' or bool(os.getenv('VERCEL'))
     DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
+    DATABASE_URL_UNPOOLED = os.getenv('DATABASE_URL_UNPOOLED', '').strip()
+    DATABASE_BACKEND = os.getenv('DATABASE_BACKEND', 'sqlite')
     APP_BASE_URL = os.getenv('APP_BASE_URL', '').strip()
+    LEGACY_FIREBASE_IMPORT_ENABLED = os.getenv('LEGACY_FIREBASE_IMPORT_ENABLED','0')=='1'
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = 'Lax'
     SESSION_COOKIE_SECURE = PRODUCTION

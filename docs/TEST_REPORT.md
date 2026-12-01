@@ -119,6 +119,13 @@ NEXT: finish staged migration cycle detection and legacy mutation integrity, the
 - **Result**: `156 passed, 1 skipped in 24.05s` (0 failed; `test_live_postgres_store_roundtrip` skipped pending `TEST_DATABASE_URL`).
 - **Verified**: `duration_hm` (`81` -> `1h 21m`), `#trip-details-modal` on `/app`, `Fare logged · ₱24.00` compact confirmation, and explicit `/api/v2/commute/link-expense` reconciliation (rejecting non-transportation expenses).
 
+## 2026-12-01 Mobile Shell, Deduplication & Multi-Viewport Playwright QA
+- **Pytest**: `158 passed, 2 skipped in 11.29s` (added P4/P5 deduplication, UTC vs `+08:00` Recent Activity epoch sorting, and `short_date` assertions in `tests/test_smart_commute_v2.py`).
+- **Playwright Chromium QA (`360×800`, `390×844`, `430×932`, `768×1024`, `1440×900`)**:
+  - `docOverflow: false` across all 20 viewport × route checks (`/app`, `/app/schedule`, `/app/tasks`, `/app/finances`).
+  - `430×932` measured `bodyWidth: 430`, `heroWidth: 398` (`16px` side padding), `topbarFixed: true`, `navVisible: true`.
+  - Visual screenshots inspected: fixed topbar at top, fixed bottom nav at bottom, December 2026 calendar dates accurate (`Mon 30`, `Tue 1`, ..., `Sun 6`).
+
 ## 2026-12-01 Mobile UI V2 & Transaction Timestamp Regression Run
 - **Command**: `.\.venv\Scripts\python.exe -m pytest`
 - **Result**: `151 passed in 20.56s` (0 failed, 0 skipped).
@@ -145,6 +152,13 @@ NEXT: finish staged migration cycle detection and legacy mutation integrity, the
 - **Command**: `.\.venv\Scripts\python.exe -m pytest`
 - **Result**: `156 passed, 1 skipped in 24.05s` (0 failed; `test_live_postgres_store_roundtrip` skipped pending `TEST_DATABASE_URL`).
 - **Verified**: `duration_hm` (`81` -> `1h 21m`), `#trip-details-modal` on `/app`, `Fare logged · ₱24.00` compact confirmation, and explicit `/api/v2/commute/link-expense` reconciliation (rejecting non-transportation expenses).
+
+## 2026-12-01 Mobile Shell, Deduplication & Multi-Viewport Playwright QA
+- **Pytest**: `158 passed, 2 skipped in 11.29s` (added P4/P5 deduplication, UTC vs `+08:00` Recent Activity epoch sorting, and `short_date` assertions in `tests/test_smart_commute_v2.py`).
+- **Playwright Chromium QA (`360×800`, `390×844`, `430×932`, `768×1024`, `1440×900`)**:
+  - `docOverflow: false` across all 20 viewport × route checks (`/app`, `/app/schedule`, `/app/tasks`, `/app/finances`).
+  - `430×932` measured `bodyWidth: 430`, `heroWidth: 398` (`16px` side padding), `topbarFixed: true`, `navVisible: true`.
+  - Visual screenshots inspected: fixed topbar at top, fixed bottom nav at bottom, December 2026 calendar dates accurate (`Mon 30`, `Tue 1`, ..., `Sun 6`).
 
 ## 2026-12-01 Global Offline Header & Commute Expense Linking Regression Run
 - **Command**: `.\.venv\Scripts\python.exe -m pytest`
@@ -174,6 +188,13 @@ NEXT: finish staged migration cycle detection and legacy mutation integrity, the
 - **Result**: `156 passed, 1 skipped in 24.05s` (0 failed; `test_live_postgres_store_roundtrip` skipped pending `TEST_DATABASE_URL`).
 - **Verified**: `duration_hm` (`81` -> `1h 21m`), `#trip-details-modal` on `/app`, `Fare logged · ₱24.00` compact confirmation, and explicit `/api/v2/commute/link-expense` reconciliation (rejecting non-transportation expenses).
 
+## 2026-12-01 Mobile Shell, Deduplication & Multi-Viewport Playwright QA
+- **Pytest**: `158 passed, 2 skipped in 11.29s` (added P4/P5 deduplication, UTC vs `+08:00` Recent Activity epoch sorting, and `short_date` assertions in `tests/test_smart_commute_v2.py`).
+- **Playwright Chromium QA (`360×800`, `390×844`, `430×932`, `768×1024`, `1440×900`)**:
+  - `docOverflow: false` across all 20 viewport × route checks (`/app`, `/app/schedule`, `/app/tasks`, `/app/finances`).
+  - `430×932` measured `bodyWidth: 430`, `heroWidth: 398` (`16px` side padding), `topbarFixed: true`, `navVisible: true`.
+  - Visual screenshots inspected: fixed topbar at top, fixed bottom nav at bottom, December 2026 calendar dates accurate (`Mon 30`, `Tue 1`, ..., `Sun 6`).
+
 ## 2026-12-01 Mobile UI V2 & Transaction Timestamp Regression Run
 - **Command**: `.\.venv\Scripts\python.exe -m pytest`
 - **Result**: `151 passed in 20.56s` (0 failed, 0 skipped).
@@ -200,3 +221,20 @@ NEXT: finish staged migration cycle detection and legacy mutation integrity, the
 - **Command**: `.\.venv\Scripts\python.exe -m pytest`
 - **Result**: `156 passed, 1 skipped in 24.05s` (0 failed; `test_live_postgres_store_roundtrip` skipped pending `TEST_DATABASE_URL`).
 - **Verified**: `duration_hm` (`81` -> `1h 21m`), `#trip-details-modal` on `/app`, `Fare logged · ₱24.00` compact confirmation, and explicit `/api/v2/commute/link-expense` reconciliation (rejecting non-transportation expenses).
+
+## 2026-12-01 Mobile Shell, Deduplication & Multi-Viewport Playwright QA
+- **Pytest**: `158 passed, 2 skipped in 11.29s` (added P4/P5 deduplication, UTC vs `+08:00` Recent Activity epoch sorting, and `short_date` assertions in `tests/test_smart_commute_v2.py`).
+- **Playwright Chromium QA (`360×800`, `390×844`, `430×932`, `768×1024`, `1440×900`)**:
+  - `docOverflow: false` across all 20 viewport × route checks (`/app`, `/app/schedule`, `/app/tasks`, `/app/finances`).
+  - `430×932` measured `bodyWidth: 430`, `heroWidth: 398` (`16px` side padding), `topbarFixed: true`, `navVisible: true`.
+  - Visual screenshots inspected: fixed topbar at top, fixed bottom nav at bottom, December 2026 calendar dates accurate (`Mon 30`, `Tue 1`, ..., `Sun 6`).
+
+
+## 2026-12-01 Neon deployment compatibility revision (verification pending)
+
+- Pooled runtime / unpooled schema initialization separated; runtime no longer runs DDL. Schema version 2 adds task integrity compatibility and durable private attachments. SQL upserts, dictionary-row counts, duplicate identity errors, and rate-limit locking support PostgreSQL.
+- Migration script cannot import SQLite records. Local SQLite remains the default even if Neon URLs are saved. Google sign-in retained; service-account JSON supported in token verification; legacy Firestore import disabled by default. SMTP_PASSWORD and APP_BASE_URL are the canonical reset settings.
+- Vercel build publishes static assets and initializes schema/public directory only. Python 3.12, production secure cookies, and a 4 MiB upload cap are configured. See DEPLOYMENT.md for exact environment names and provider setup.
+- Local regression: **158 passed, 2 skipped in 18.21s**. Both skips require TEST_DATABASE_URL on a disposable separate Neon endpoint. The WSGI test uses a temporary SQLite database and never opens personal records.
+- Live connection/schema/build verification is pending: the workspace .env exists but is empty at the latest check. No production writes or personal-data import performed. No GitHub push yet; external Google/SMTP end-to-end tests remain pending.
+- Audited all 4 fetched published commits (457 unique blob/path pairs): no private-key, credential-bearing PostgreSQL URL, or GitHub-token pattern matches. The private tests/fixtures/download.pdf was already in origin/main history. Removed it from current tracking while retaining the local file; historical removal requires separately authorized history rewriting. No new private data is staged. Pattern scanning is not a guarantee that arbitrary secrets are absent.

@@ -69,7 +69,7 @@ def load_directory(store, dataset_path=None):
                  row['region'], row['source_reference'], dataset['retrieved_at'])
             )
             db.execute(
-                'INSERT OR IGNORE INTO campuses VALUES(?,?,?,?,?,?,?)',
+                'INSERT INTO campuses VALUES(?,?,?,?,?,?,?) ON CONFLICT DO NOTHING',
                 (row['id'] + '-location', row['id'], row['official_name'], '', row['address'],
                  row['source_reference'], dataset['retrieved_at'])
             )
@@ -85,7 +85,7 @@ def load_directory(store, dataset_path=None):
                 for branch_id in group.get('branch_school_ids', []):
                     branch_row = db.execute('SELECT official_name FROM schools WHERE id=?', (branch_id,)).fetchone()
                     if branch_row:
-                        db.execute('INSERT OR IGNORE INTO school_aliases VALUES(?,?)', (parent_id, branch_row['official_name'].casefold()))
+                        db.execute('INSERT INTO school_aliases VALUES(?,?) ON CONFLICT DO NOTHING', (parent_id, branch_row['official_name'].casefold()))
                     db.execute('DELETE FROM campuses WHERE id=?', (branch_id + '-location',))
 
                 for campus in group['campuses']:
@@ -98,6 +98,6 @@ def load_directory(store, dataset_path=None):
                     )
 
                 for alias in group.get('aliases', []):
-                    db.execute('INSERT OR IGNORE INTO school_aliases VALUES(?,?)', (parent_id, alias.casefold()))
+                    db.execute('INSERT INTO school_aliases VALUES(?,?) ON CONFLICT DO NOTHING', (parent_id, alias.casefold()))
 
                 db.execute('DELETE FROM campuses WHERE id=?', (parent_id + '-location',))

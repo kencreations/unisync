@@ -62,6 +62,7 @@ def test_time_interval_parsing():
     s, e = parse_time_interval('invalid')
     assert s is None and e is None
 
+@pytest.mark.skipif(not FIXTURE_PATH.exists(), reason="Private local PDF is intentionally not distributed")
 def test_timetable_matrix_extraction_download_pdf():
     assert FIXTURE_PATH.exists(), f"Missing test fixture: {FIXTURE_PATH}"
     content = FIXTURE_PATH.read_bytes()
@@ -100,6 +101,7 @@ def test_timetable_matrix_extraction_download_pdf():
     assert any('LAB' in m['room'].upper() for m in cpe_lab_meetings)
     assert any(m['room'] == 'RM201 (CICS)' for m in parsed['meetings'])
 
+@pytest.mark.skipif(not FIXTURE_PATH.exists(), reason="Private local PDF is intentionally not distributed")
 def test_onboarding_extract_and_confirm_lifecycle(test_setup):
     app, store, client, headers = test_setup
     

@@ -59,18 +59,18 @@ def migrate(store):
     """All users in one transaction. Retry rebuilds links without modifying records."""
     with store.connect() as db:
         db.execute('BEGIN IMMEDIATE')
-        before = db.execute('SELECT COUNT(*) FROM records').fetchone()[0]
+        before = db.execute('SELECT COUNT(*) AS total FROM records').fetchone()['total']
         users = list(db.execute('SELECT uid FROM users'))
         for user in users:
             uid = user['uid']
             tasks = {r['id']: json.loads(r['data']) for r in db.execute(
                 "SELECT id,data FROM records WHERE uid=? AND kind='tasks'", (uid,))}
             sync_links(db, uid, tasks)
-            db.execute('INSERT INTO integrity_migrations VALUES(?,1) ON CONFLICT(uid) DO UPDATE SET version=1', (uid,))
+            db.execute('INSERT INTO integrity_migrations(uid,version) VALUES(?,1) ON CONFLICT(uid) DO UPDATE SET version=1', (uid,))
         if db.execute('PRAGMA foreign_key_check').fetchone():
             raise ValueError('Migration found invalid relationships; original records are unchanged.')
-        after = db.execute('SELECT COUNT(*) FROM records').fetchone()[0]
+        after = db.execute('SELECT COUNT(*) AS total FROM records').fetchone()['total']
         if before != after:
             raise ValueError('Record counts changed unexpectedly.')
         return {'users': len(users), 'recordsBefore': before, 'recordsAfter': after,
-                'dependencies': db.execute('SELECT COUNT(*) FROM task_dependency_links').fetchone()[0]}
+                'dependencies': db.execute('SELECT COUNT(*) AS total FROM task_dependency_links').fetchone()['total']}

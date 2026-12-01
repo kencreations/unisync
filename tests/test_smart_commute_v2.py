@@ -639,3 +639,32 @@ def test_v3_redesign_delete_terminology_and_module_views(tmp_path):
     assert 'Fare logged · ₱24.00' in ov_html
     assert 'id="sc-open-expense-modal"' not in ov_html
 
+    # P4 & P5: Duplicate arrival deduplication + UTC vs +08:00 Recent Activity ordering
+    from app.services.workspace_service import _build_recent_activity
+    from app.routes.v2 import read_state
+    st = read_state(store, 'alice')
+    st['commuteSessions']['dup-1'] = {
+        'id': 'dup-1', 'occurrenceKey': 'occ-dup', 'status': 'completed',
+        'campusName': 'Alangilan Dup', 'subjectCode': 'CPE 202',
+        'arrivedAt': '2026-12-01T14:50:14+08:00',
+    }
+    st['commuteSessions']['dup-2'] = {
+        'id': 'dup-2', 'occurrenceKey': 'occ-dup', 'status': 'completed',
+        'campusName': 'Alangilan Dup', 'subjectCode': 'CPE 202',
+        'arrivedAt': '2026-12-01T14:50:20+08:00',
+    }
+    st['transactions'][r_tx_tr.json['id']]['occurredAt'] = ''
+    st['transactions'][r_tx_tr.json['id']]['createdAt'] = '2026-12-01T06:52:36+00:00'  # 14:52:36+08:00
+    data_list = {k: list(v.values()) for k, v in st.items()}
+    act = _build_recent_activity(st, data_list, datetime(2026, 12, 1, 15, 0, tzinfo=MANILA), False)
+    arr_items = [x for x in act if x['title'] == 'Arrived at Alangilan Dup']
+    assert len(arr_items) == 1
+    tx_idx = next(i for i, x in enumerate(act) if 'Transportation expense — ₱24.00' in x['title'])
+    arr_idx = next(i for i, x in enumerate(act) if x['title'] == 'Arrived at Alangilan Dup')
+    assert tx_idx < arr_idx  # 2:52 PM UTC (+00:00) sorts ABOVE 2:50 PM (+08:00)
+
+    # short_date filter
+    sd = app.jinja_env.filters['short_date']
+    assert sd(today_str) == 'Today'
+    assert sd((datetime.now(MANILA) + timedelta(days=1)).strftime('%Y-%m-%d')) == 'Tomorrow'
+

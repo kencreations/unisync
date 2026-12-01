@@ -296,10 +296,20 @@ class PostgresConnection:
         self._conn = conn
 
     def execute(self, sql, params=()):
+        if sql.strip().upper()=='BEGIN IMMEDIATE':
+            return _NoOpCursor()  # psycopg begins/commits the surrounding transaction.
+        if sql.strip().upper()=='PRAGMA FOREIGN_KEY_CHECK':
+            self.execute('SET CONSTRAINTS ALL IMMEDIATE')
+            return _NoOpCursor()
         translated = _translate_sql(sql)
         if translated is None:
             return _NoOpCursor()
-        return self._conn.execute(translated, params)
+        import psycopg
+        try:
+            return self._conn.execute(translated, params)
+        except psycopg.IntegrityError as exc:
+            # Existing callers share the DB-API integrity error contract.
+            raise sqlite3.IntegrityError('Database integrity constraint rejected the operation.') from exc
 
     def executemany(self, sql, seq_of_params):
         translated = _translate_sql(sql)
@@ -320,18 +330,27 @@ class PostgresStore:
     """PostgreSQL persistence for Vercel / Neon production deployments."""
     ready = True
 
-    def __init__(self, dsn: str):
+    def __init__(self, dsn: str, initialize=True):
+        from urllib.parse import urlsplit
+        if urlsplit(dsn).scheme not in ('postgres','postgresql'):
+            raise ValueError('DATABASE_URL must be a PostgreSQL connection URL.')
         self.dsn = dsn
-        self._ensure_schema()
+        if initialize:self._ensure_schema()
 
     @contextmanager
     def connect(self):
         import psycopg
         from psycopg.rows import dict_row
-        conn = psycopg.connect(self.dsn, row_factory=dict_row, connect_timeout=10)
+        from urllib.parse import urlsplit
+        tls={} if urlsplit(self.dsn).hostname in ('localhost','127.0.0.1','::1') else {'sslmode':'require'}
+        conn = psycopg.connect(self.dsn, row_factory=dict_row, connect_timeout=10, prepare_threshold=None, **tls)
         try:
+            conn.execute("SET LOCAL statement_timeout = '25000ms'")
             yield PostgresConnection(conn)
             conn.commit()
+        except psycopg.IntegrityError as exc:
+            conn.rollback()
+            raise sqlite3.IntegrityError('Database integrity constraint rejected the transaction.') from exc
         except Exception:
             conn.rollback()
             raise
@@ -340,11 +359,17 @@ class PostgresStore:
 
     def _ensure_schema(self):
         with self.connect() as db:
+            db.execute('SELECT pg_advisory_xact_lock(76432019)')
             db.executescript(POSTGRES_SCHEMA)
+            from app.relational import SCHEMA as RELATIONAL_SCHEMA
+            db.executescript(RELATIONAL_SCHEMA)
+            db.execute('ALTER TABLE integrity_migrations ADD COLUMN IF NOT EXISTS version INTEGER NOT NULL DEFAULT 1')
+            db.execute('CREATE TABLE IF NOT EXISTS private_attachments (uid TEXT NOT NULL REFERENCES users(uid), id TEXT NOT NULL, content BYTEA NOT NULL, PRIMARY KEY(uid,id))')
             db.execute(
                 "INSERT INTO schema_migrations(version, name) VALUES(?, ?) ON CONFLICT(version) DO NOTHING",
                 (1, 'initial_postgres_schema'),
             )
+            db.execute('INSERT INTO schema_migrations(version,name) VALUES(?,?) ON CONFLICT(version) DO NOTHING', (2,'task_integrity_and_private_attachments'))
 
     def profile(self, uid):
         with self.connect() as db:
@@ -353,6 +378,7 @@ class PostgresStore:
 
     def save_profile(self, uid, data):
         with self.connect() as db:
+            db.execute('SELECT pg_advisory_xact_lock(hashtext(?))', (uid,))
             row = db.execute('SELECT profile FROM users WHERE uid=? FOR UPDATE', (uid,)).fetchone()
             profile = json.loads(row['profile']) if row else {}
             profile.update(data)

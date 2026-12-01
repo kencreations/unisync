@@ -154,3 +154,26 @@ Diagnosed and fixed the nonfunctional "On the way" button and geolocation state 
   - `app/services/commute_service.py` & `app/routes/v2.py`: Added `link_existing_commute_expense()` (`POST /api/v2/commute/link-expense`) for explicit reconciliation of unlinked transportation expenses from today (never auto-linking silently).
   - `app/templates/dashboard/overview.html` & `app/static/js/smart_commute.js`: Compacted the Next-Class hero card (using `duration_hm`, compact `Log Fare` / `✓ Fare logged · ₱X.XX` pill, and `|peso` comma-grouped balance formatting), moved Trip Details into `#trip-details-modal` (no inline card expansion), and added optional existing-fare linking in `#commute-expense-modal`.
 - **Automated verification**: **156 passed, 1 skipped in 24.05s** (`pytest`).
+
+### 2026-12-01 Mobile Shell Grid, Width Fix, Duplicate Arrival & Activity Timestamp Sorting
+- **Root causes fixed**:
+  1. **Narrow mobile content & margins**: `.workspace-body` had `margin: auto` inside a flex column `.workspace`, causing it to shrink to intrinsic width instead of `100%`; `.mobile-bottom-nav` also appeared in Grid Row 1 before `.workspace` until explicit `grid-row: 1` / `grid-row: 2` placement.
+  2. **Duplicate arrival activity**: `HFg9uzwD9oPqv4u4Z86lXpAZELa2` had 2 legacy `completed` `commuteSessions` for the same `occurrenceKey` 6s apart, and `_build_recent_activity()` emitted both.
+  3. **Recent Activity ordering**: Transactions stored UTC (`+00:00`) `createdAt` while commutes stored Manila (`+08:00`) `arrivedAt`, so raw string sorting put `14:50+08:00` above `06:52+00:00` (`14:52+08:00`).
+- **Modified files**:
+  - `app/static/css/base.css`: Fixed 3-region mobile grid (`grid-row: 1` `.workspace`, `grid-row: 2` `.mobile-bottom-nav`, `width: 100%; margin: 0;` on `.workspace-body`, `100dvh`).
+  - `app/services/workspace_service.py`: Added `_parse_sort_epoch()` for timezone-aware epoch sorting and deduplicated arrived `commuteSessions` by `occurrenceKey`.
+  - `app/services/commute_service.py`: Guarded `start_commute_session()` against creating duplicate sessions for already-arrived occurrences.
+  - `app/__init__.py` & `app/templates/dashboard/overview.html`: Added `short_date` filter (`Today`, `Tomorrow`, `Dec 1`), added icons to the 4 summary cards, and added `View all ↗` on Recent Activity.
+- **Playwright Multi-Viewport QA (clean Chromium)**: Verified `0` horizontal overflow and exact widths (`360px`→`328px` hero, `390px`→`358px`, `430px`→`398px`, `768px`→`736px`, `1440px`→`1132px`) with fixed topbar and bottom nav across `/app`, `/app/schedule`, `/app/tasks`, and `/app/finances`.
+- **Automated verification**: **158 passed, 2 skipped in 11.29s** (`pytest`).
+
+
+## 2026-12-01 Neon deployment compatibility revision (verification pending)
+
+- Pooled runtime / unpooled schema initialization separated; runtime no longer runs DDL. Schema version 2 adds task integrity compatibility and durable private attachments. SQL upserts, dictionary-row counts, duplicate identity errors, and rate-limit locking support PostgreSQL.
+- Migration script cannot import SQLite records. Local SQLite remains the default even if Neon URLs are saved. Google sign-in retained; service-account JSON supported in token verification; legacy Firestore import disabled by default. SMTP_PASSWORD and APP_BASE_URL are the canonical reset settings.
+- Vercel build publishes static assets and initializes schema/public directory only. Python 3.12, production secure cookies, and a 4 MiB upload cap are configured. See DEPLOYMENT.md for exact environment names and provider setup.
+- Local regression: **158 passed, 2 skipped in 18.21s**. Both skips require TEST_DATABASE_URL on a disposable separate Neon endpoint. The WSGI test uses a temporary SQLite database and never opens personal records.
+- Live connection/schema/build verification is pending: the workspace .env exists but is empty at the latest check. No production writes or personal-data import performed. No GitHub push yet; external Google/SMTP end-to-end tests remain pending.
+- Audited all 4 fetched published commits (457 unique blob/path pairs): no private-key, credential-bearing PostgreSQL URL, or GitHub-token pattern matches. The private tests/fixtures/download.pdf was already in origin/main history. Removed it from current tracking while retaining the local file; historical removal requires separately authorized history rewriting. No new private data is staged. Pattern scanning is not a guarantee that arbitrary secrets are absent.

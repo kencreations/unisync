@@ -384,19 +384,21 @@ dialog.modal[open]{animation:dialogScaleIn .2s ease-out}
 .topbar-actions{display:inline-flex;align-items:center;gap:10px}
 
 @media(max-width:800px){
-  .app-layout{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-  .workspace{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-  .topbar{flex:0 0 auto;position:relative;z-index:26;height:56px;padding:env(safe-area-inset-top) 14px 0;background:rgba(255,255,255,0.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  html,body{height:100dvh;overflow:hidden}
+  .app-layout{height:100dvh;width:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+  .workspace{grid-row:1;margin-left:0!important;width:100%!important;min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+  .topbar{position:relative;z-index:26;width:100%;height:56px;padding:env(safe-area-inset-top) 16px 0;background:rgba(255,255,255,0.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
   .sidebar-toggle{display:none!important}
   .topbar-ws-crumb{display:none!important}
   .topbar-module{font-size:15px;font-weight:700;color:var(--ink)}
   .topbar #notifications{display:inline-flex!important;align-items:center;justify-content:center;min-width:36px;min-height:36px}
   .page-heading.is-module-heading .page-heading-copy{display:none!important}
-  .page-heading.is-module-heading{margin-bottom:10px!important;justify-content:flex-end}
+  .page-heading.is-module-heading{margin-bottom:8px!important;justify-content:flex-end}
   .page-heading.is-overview-heading{margin-bottom:10px!important}
   .page-heading.is-overview-heading h2{font-size:21px;margin:2px 0}
   .page-heading.is-overview-heading .page-heading-desc{display:none}
-  .workspace-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px calc(82px + env(safe-area-inset-bottom))!important}
+  .workspace-body{width:100%!important;max-width:100%!important;margin:0!important;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:12px 16px 24px!important;scrollbar-width:thin}
+  .mobile-bottom-nav{grid-row:2;position:relative!important;bottom:auto!important;left:auto!important;right:auto!important;height:calc(62px + env(safe-area-inset-bottom));z-index:28}
   dialog.modal[open]{animation:sheetSlideUp .22s cubic-bezier(.22,1,.36,1)}
 }
 @media(prefers-reduced-motion:reduce){

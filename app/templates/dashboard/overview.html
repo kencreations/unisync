@@ -189,20 +189,20 @@
 
   <!-- Compact Actionable Daily Summary -->
   <div class="stats-grid">
-    <a class="stat-card" href="/app/tasks" style="text-decoration:none;color:inherit;">
-      <span>Pending tasks</span>
+    <a class="stat-card" href="/app/tasks" style="text-decoration:none;color:inherit;padding:12px 14px;">
+      <span style="display:flex;align-items:center;gap:6px;"><span>☑</span> Pending tasks</span>
       <strong>{{ active_tasks|length }}</strong>
     </a>
-    <a class="stat-card" href="/app/finances" style="text-decoration:none;color:inherit;">
-      <span>Available balance</span>
+    <a class="stat-card" href="/app/finances" style="text-decoration:none;color:inherit;padding:12px 14px;">
+      <span style="display:flex;align-items:center;gap:6px;"><span>◷</span> Available balance</span>
       <strong>{{ (finance.totalCents or 0)|peso }}</strong>
     </a>
-    <a class="stat-card" href="/app/grades" style="text-decoration:none;color:inherit;">
-      <span>Academic standing</span>
+    <a class="stat-card" href="/app/grades" style="text-decoration:none;color:inherit;padding:12px 14px;">
+      <span style="display:flex;align-items:center;gap:6px;"><span>▥</span> Academic standing</span>
       <strong>{{ (grade|string)+'%' if grade is not none else '—' }}</strong>
     </a>
-    <a class="stat-card accent" href="/app/planner" style="text-decoration:none;color:inherit;">
-      <span>Study sessions</span>
+    <a class="stat-card accent" href="/app/planner" style="text-decoration:none;color:inherit;padding:12px 14px;">
+      <span style="display:flex;align-items:center;gap:6px;"><span>◈</span> Study sessions</span>
       <strong>{{ data.studySessions|length }}</strong>
     </a>
   </div>
@@ -238,14 +238,17 @@
             <strong>{{ task.title }}</strong>
             <div class="muted" style="font-size:12px;">{{ task.subjectName if task.subjectName and task.subjectName != 'No subject' else task.categoryName }}</div>
           </div>
-          <span class="pill {{ 'danger' if task.dueDate and task.dueDate < today.strftime('%Y-%m-%d') }}">{{ task.dueDate or 'No date' }}</span>
+          <span class="pill {{ 'danger' if task.dueDate and task.dueDate < today.strftime('%Y-%m-%d') }}">{{ task.dueDate|short_date }}</span>
         </a>
       {% endfor %}
     </div>
   {% endif %}
 
   {% if recent_activity %}
-    <div class="v3-section-label">Recent Activity</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 2px 6px;">
+      <div class="v3-section-label" style="margin:0;">Recent Activity</div>
+      <a class="text-link" href="/app/finances" style="font-size:12px;">View all ↗</a>
+    </div>
     <div class="v3-list">
       {% for item in recent_activity[:3] %}
         <a class="v3-list-row" href="{{ item.href }}">

@@ -281,7 +281,7 @@ def confirm_campus_location(directory_db, profile: dict, state: dict, data: dict
     if directory_db and campus_id:
         with directory_db.connect() as db:
             db.execute(
-                'INSERT OR REPLACE INTO campus_locations VALUES(?,?,?,?,?,?,?,?)',
+                'INSERT INTO campus_locations VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(campus_id) DO UPDATE SET school_id=excluded.school_id,latitude=excluded.latitude,longitude=excluded.longitude,formatted_address=excluded.formatted_address,geo_source=excluded.geo_source,verification_status=excluded.verification_status,verified_at=excluded.verified_at',
                 (campus_id, school_id, coords['latitude'], coords['longitude'], addr, 'user_confirmed', 'confirmed', ts),
             )
 
@@ -563,6 +563,9 @@ def start_commute_session(state: dict, profile: dict, directory_db=None, data: d
         if existing.get('occurrenceKey') == occ_key:
             return {'session': existing, 'duplicate': True, 'smart': smart}
         raise ValueError('Another commute session is already in progress. End or complete it first.')
+    already_arrived = find_arrived_session(state, occ_key)
+    if already_arrived:
+        return {'session': already_arrived, 'duplicate': True, 'smart': smart}
 
     key = identifier(data.get('id'))
     use_24h = smart['prefs'].get('timeFormat') == '24h'

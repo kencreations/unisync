@@ -18,6 +18,18 @@ def _format_activity_ts(iso_str, now, use_24h=False):
         return iso_str[:10]
 
 
+def _parse_sort_epoch(iso_str):
+    if not iso_str:
+        return 0.0
+    try:
+        dt = datetime.fromisoformat(iso_str)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=ZoneInfo('Asia/Manila'))
+        return dt.timestamp()
+    except ValueError:
+        return 0.0
+
+
 def _build_recent_activity(state, data, now, use_24h=False):
     items = []
     cats = state.get('transactionCategories', {})
@@ -54,31 +66,45 @@ def _build_recent_activity(state, data, now, use_24h=False):
         else:
             title = f"Balance adjustment — {amt}"
             icon = '⚖'
-        ts = tx.get('updatedAt') or tx.get('createdAt') or ''
+        ts = tx.get('occurredAt') or tx.get('createdAt') or tx.get('updatedAt') or ''
         items.append({
+            'id': tx.get('id', ''),
             'icon': icon,
             'title': title,
             'subtitle': f"{src_name} · {_format_activity_ts(ts, now, use_24h)}",
+            'sortEpoch': _parse_sort_epoch(ts),
             'sortKey': ts,
             'href': f"/app/finances#tx-{tx.get('id', '')}",
         })
+    # Deduplicate arrived commute sessions by occurrenceKey (keep latest arrivedAt)
+    arrived_by_occ = {}
     for cs in data.get('commuteSessions', []):
         if cs.get('status') not in ('arrived', 'completed'):
             continue
+        occ_key = cs.get('occurrenceKey') or cs.get('id', '')
         ts = cs.get('arrivedAt') or cs.get('updatedAt') or cs.get('createdAt') or ''
+        ep = _parse_sort_epoch(ts)
+        prev = arrived_by_occ.get(occ_key)
+        if not prev or ep > prev[0]:
+            arrived_by_occ[occ_key] = (ep, cs, ts)
+    for ep, cs, ts in arrived_by_occ.values():
         items.append({
+            'id': cs.get('id', ''),
             'icon': '📍',
             'title': f"Arrived at {cs.get('campusName') or 'Campus'}",
             'subtitle': f"{cs.get('subjectCode', '')} · {_format_activity_ts(ts, now, use_24h)}".strip(' ·'),
+            'sortEpoch': ep,
             'sortKey': ts,
             'href': '/app#smart-commute',
         })
     for t in data.get('tasks', []):
         ts = t.get('createdAt') or ''
         items.append({
+            'id': t.get('id', ''),
             'icon': '✓' if t.get('status') == 'done' else '📋',
             'title': t.get('title') or 'Task',
             'subtitle': f"Task · {_format_activity_ts(ts, now, use_24h)}",
+            'sortEpoch': _parse_sort_epoch(ts),
             'sortKey': ts,
             'href': '/app/tasks',
         })
@@ -86,13 +112,15 @@ def _build_recent_activity(state, data, now, use_24h=False):
         ts = cls.get('createdAt') or ''
         lbl = cls.get('subjectCode') or cls.get('subjectName') or 'Class'
         items.append({
+            'id': cls.get('id', ''),
             'icon': '🎓',
             'title': f"{lbl} ({cls.get('dayOfWeek', '')} {format_time_ampm(cls.get('startTime', ''), use_24h)})",
             'subtitle': f"Schedule · {_format_activity_ts(ts, now, use_24h)}",
+            'sortEpoch': _parse_sort_epoch(ts),
             'sortKey': ts,
             'href': '/app/schedule',
         })
-    items.sort(key=lambda x: x['sortKey'], reverse=True)
+    items.sort(key=lambda x: (x['sortEpoch'], x['id']), reverse=True)
     return items
 
 def presentation(state,profile,today=None):

@@ -56,8 +56,10 @@ def extract(content: bytes, filename: str) -> dict:
     if not content:
         raise ExtractionError('The uploaded file is empty. Please select a valid document.', 'EMPTY_FILE')
     
-    if len(content) > MAX_BYTES:
-        raise ExtractionError('File exceeds upload limit (maximum 10 MB).', 'FILE_TOO_LARGE')
+    from flask import current_app, has_app_context
+    maximum = current_app.config.get('UPLOAD_MAX_MB', 10) * 1024 * 1024 if has_app_context() else MAX_BYTES
+    if len(content) > maximum:
+        raise ExtractionError(f'File exceeds upload limit (maximum {maximum // (1024 * 1024)} MB).', 'FILE_TOO_LARGE')
 
     suffix = Path(filename or '').suffix.lower()
     if suffix not in ALLOWED_EXTENSIONS:

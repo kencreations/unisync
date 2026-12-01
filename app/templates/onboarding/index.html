@@ -39,8 +39,8 @@
   <div style="font-size:32px;margin-bottom:8px;">📄</div>
   <label style="cursor:pointer;display:block;">
     <strong style="display:block;font-size:16px;color:#231651;margin-bottom:4px;">Drag and drop your schedule here, or click to browse</strong>
-    <span style="font-size:13px;color:#666;">PDF, PNG, JPG, or JPEG up to 10 MB</span>
-    <input id="schedule-file" type="file" accept=".pdf,.png,.jpg,.jpeg" aria-label="Schedule document">
+    <span style="font-size:13px;color:#666;">PDF, PNG, JPG, or JPEG up to {{ config.UPLOAD_MAX_MB }} MB</span>
+    <input id="schedule-file" data-max-mb="{{ config.UPLOAD_MAX_MB }}" type="file" accept=".pdf,.png,.jpg,.jpeg" aria-label="Schedule document">
   </label>
 </div>
 
