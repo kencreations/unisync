@@ -27,7 +27,7 @@ def main():
         if not seeded:load_directory(pg)
         with pg.connect() as db:
             count=db.execute('SELECT COUNT(*) AS total FROM schools').fetchone()['total']
-        print(f'PostgreSQL schema version 2 ready; {count} public school records. No student records imported.')
+        print(f'PostgreSQL schema version 3 ready; {count} public school records. No student records imported.')
     except Exception as exc:
         # Driver exceptions can contain hostnames/usernames; never print the DSN.
         raise SystemExit(f'Database initialization failed ({type(exc).__name__}). The failing transaction was rolled back. Check configuration and retry safely.') from None

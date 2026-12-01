@@ -47,6 +47,8 @@ class SQLiteStore:
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as db:
             db.executescript(SCHEMA)
+            if "created_at" not in {row[1] for row in db.execute("PRAGMA table_info(uploads)")}:
+                db.execute("ALTER TABLE uploads ADD COLUMN created_at TEXT NOT NULL DEFAULT ''")
             from app.relational import SCHEMA as RELATIONAL_SCHEMA
             db.executescript(RELATIONAL_SCHEMA)
 
@@ -273,6 +275,8 @@ def _translate_sql(sql: str) -> str | None:
         return None
     # Case-insensitive email matching equivalent to SQLite COLLATE NOCASE
     sql = re.sub(r'\bWHERE\s+email\s*=\s*\?', 'WHERE LOWER(email)=LOWER(?)', sql, flags=re.IGNORECASE)
+    sql = re.sub(r"\binstr\(", "strpos(", sql, flags=re.IGNORECASE)
+    sql = sql.replace("%", "%%")  # psycopg parameter syntax also parses literal percent signs.
     # Replace ? placeholders outside single-quoted literals with %s
     out = []
     in_quote = False
@@ -363,6 +367,8 @@ class PostgresStore:
             db.executescript(POSTGRES_SCHEMA)
             from app.relational import SCHEMA as RELATIONAL_SCHEMA
             db.executescript(RELATIONAL_SCHEMA)
+            db.execute("ALTER TABLE uploads ADD COLUMN IF NOT EXISTS created_at TEXT NOT NULL DEFAULT ''")
+            db.execute('INSERT INTO schema_migrations(version,name) VALUES(?,?) ON CONFLICT(version) DO NOTHING', (3,'upload_creation_order'))
             db.execute('ALTER TABLE integrity_migrations ADD COLUMN IF NOT EXISTS version INTEGER NOT NULL DEFAULT 1')
             db.execute('CREATE TABLE IF NOT EXISTS private_attachments (uid TEXT NOT NULL REFERENCES users(uid), id TEXT NOT NULL, content BYTEA NOT NULL, PRIMARY KEY(uid,id))')
             db.execute(

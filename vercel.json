@@ -22,10 +22,5 @@
       "excludeFiles": "{tests/**,docs/**,firebase/**,data/ched-source/**,instance/**,.venv/**,.env*}"
     }
   },
-  "rewrites": [
-    {
-      "source": "/((?!static/|sw\\.js|favicon\\.ico).*)",
-      "destination": "/server.py"
-    }
-  ]
+  "framework": "flask"
 }

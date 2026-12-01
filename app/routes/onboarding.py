@@ -211,8 +211,10 @@ def extract_schedule():
     uid = g.user['uid']
     with store().connect() as db:
         key = uuid4().hex
-        db.execute('INSERT INTO uploads(id,uid,filename,fingerprint,draft) VALUES(?,?,?,?,?) ON CONFLICT(uid,fingerprint) DO UPDATE SET draft=excluded.draft',
-                   (key, uid, (upload.filename or 'Schedule')[:160], result['fingerprint'], json.dumps(draft)))
+        from datetime import datetime, timezone
+        created_at = datetime.now(timezone.utc).isoformat()
+        db.execute('INSERT INTO uploads(id,uid,filename,fingerprint,draft,created_at) VALUES(?,?,?,?,?,?) ON CONFLICT(uid,fingerprint) DO UPDATE SET draft=excluded.draft',
+                   (key, uid, (upload.filename or 'Schedule')[:160], result['fingerprint'], json.dumps(draft), created_at))
         row = db.execute('SELECT id,filename FROM uploads WHERE uid=? AND fingerprint=?', (uid,result['fingerprint'])).fetchone()
     return dict(draft, upload_id=row['id'], filename=row['filename'])
 
@@ -220,7 +222,7 @@ def extract_schedule():
 @login_required
 def draft():
     with store().connect() as db:
-        row = db.execute('SELECT id,filename,draft FROM uploads WHERE uid=? ORDER BY rowid DESC LIMIT 1', (g.user['uid'],)).fetchone()
+        row = db.execute('SELECT id,filename,draft FROM uploads WHERE uid=? ORDER BY created_at DESC,id DESC LIMIT 1', (g.user['uid'],)).fetchone()
     return dict(json.loads(row['draft']),upload_id=row['id'],filename=row['filename']) if row else {'rows': []}
 
 @bp.post('/api/onboarding/confirm')

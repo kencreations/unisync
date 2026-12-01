@@ -181,3 +181,10 @@ Diagnosed and fixed the nonfunctional "On the way" button and geolocation state 
 - Local regression: **158 passed, 2 skipped in 18.21s**. Both skips require TEST_DATABASE_URL on a disposable separate Neon endpoint. The WSGI test uses a temporary SQLite database and never opens personal records.
 - Live connection/schema/build verification is pending: the workspace .env exists but is empty at the latest check. No production writes or personal-data import performed. No GitHub push yet; external Google/SMTP end-to-end tests remain pending.
 - Audited all 4 fetched published commits (457 unique blob/path pairs): no private-key, credential-bearing PostgreSQL URL, or GitHub-token pattern matches. The private tests/fixtures/download.pdf was already in origin/main history. Removed it from current tracking while retaining the local file; historical removal requires separately authorized history rewriting. No new private data is staged. Pattern scanning is not a guarantee that arbitrary secrets are absent.
+
+
+## 2026-12-01 Production routing correction
+
+Live baseline: /, /login, /signup, /app and /api/v2/state all returned HTML 404 while static CSS, manifest and service worker returned 200. Flask's URL map already contained all routes. The rewrite to /server.py discarded the original path; removed it and selected native framework=flask (server.py is supported). No duplicate Flask routes or security bypass added.
+
+Added HTTPS production-entrypoint regressions covering landing/auth, registration and login, onboarding enforcement, dashboard refreshes, API auth/404s, static assets, service worker and manifest. Fixed PostgreSQL instr/percent-literal adaptation and replaced SQLite-only upload rowid ordering with a migration-added timestamp (schema v3); existing uploads and records are retained. Both existing Neon endpoints passed read-only connectivity checks. Live post-deployment verification will be recorded after deployment.

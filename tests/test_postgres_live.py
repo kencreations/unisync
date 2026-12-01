@@ -63,7 +63,7 @@ def test_postgres_auth_onboarding_and_private_attachments(pg):
     assert client.post('/auth/register', json=payload, **base).status_code == 400
     result = client.post('/auth/register', json=payload, headers={'X-CSRF-Token': csrf}, **base)
     assert result.status_code == 200 and result.json['redirect'] == '/onboarding'
-    assert 'Secure' in result.headers['Set-Cookie']
+    assert any(cookie.startswith('session=') and 'Secure' in cookie for cookie in result.headers.getlist('Set-Cookie'))
     with client.session_transaction() as session:
         uid = session['uid']
     assert client.get('/app', **base).location == '/onboarding'

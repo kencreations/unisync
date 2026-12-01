@@ -59,3 +59,7 @@ def test_local_database_config_takes_precedence_over_neon(tmp_path):
                       'DATABASE': str(tmp_path / 'local.sqlite'),
                       'DATABASE_URL': 'postgresql://unused.example/test'})
     assert isinstance(app.extensions['store'], SQLiteStore)
+
+
+def test_postgres_translates_directory_search_literals():
+    assert _translate_sql("SELECT instr(name, ?) WHERE name NOT LIKE '%Satellite%'") == "SELECT strpos(name, %s) WHERE name NOT LIKE '%%Satellite%%'"
