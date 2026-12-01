@@ -744,6 +744,32 @@ def get_commute_expense(state: dict, session_id: str, now: datetime = None, use_
     }
 
 
+def link_existing_commute_expense(state: dict, data: dict = None) -> dict:
+    """Explicitly link an existing unlinked transportation expense to a commute session (never auto-links)."""
+    data = data or {}
+    sid = data.get('sessionId') or ''
+    tx_id = data.get('transactionId') or ''
+    session_doc = get_active(state, 'commuteSessions', sid)
+    if session_doc.get('status') == 'cancelled':
+        raise ValueError('Cannot link an expense to a cancelled commute session.')
+    if get_commute_expense(state, sid):
+        raise ValueError('This commute session already has a linked transportation expense.')
+    tx = get_active(state, 'transactions', tx_id)
+    if tx.get('voidedAt'):
+        raise ValueError('Cannot link a voided transaction.')
+    if tx.get('type') != 'expense' or tx.get('categoryId') != 'expense-transportation':
+        raise ValueError('Only transportation expenses can be linked to a commute session.')
+    if tx.get('commuteSessionId') and tx.get('commuteSessionId') != sid:
+        raise ValueError('This transaction is already linked to another commute session.')
+    ts = datetime.now(ZoneInfo('Asia/Manila')).isoformat()
+    tx['commuteSessionId'] = sid
+    tx['updatedAt'] = ts
+    session_doc['expenseTransactionId'] = tx_id
+    session_doc['expenseLoggedAt'] = ts
+    session_doc['updatedAt'] = ts
+    return {'ok': True, 'sessionId': sid, 'transactionId': tx_id}
+
+
 def undo_arrival_session(state: dict, data: dict = None, now: datetime = None) -> dict:
     """Allow correcting an accidental arrival confirmation."""
     data = data or {}
@@ -930,6 +956,20 @@ def build_smart_commute(state: dict, profile: dict, directory_db=None, now: date
             'sameCampusReuse': bool(same_campus_arrived and not arrived_for_occ),
             'lastCompletedSession': arr_doc,
             'loggedExpense': get_commute_expense(state, arr_doc.get('id', ''), now=now, use_24h=use_24h),
+            'unlinkedTransitExpenses': [
+                {
+                    'id': t['id'],
+                    'amountCents': t['amountCents'],
+                    'date': t.get('date', ''),
+                    'description': t.get('description') or 'Transportation expense',
+                    'accountName': state.get('accounts', {}).get(t.get('accountId', ''), {}).get('name', 'Wallet'),
+                }
+                for t in state.get('transactions', {}).values()
+                if not t.get('voidedAt') and t.get('type') == 'expense'
+                and t.get('categoryId') == 'expense-transportation'
+                and not t.get('commuteSessionId')
+                and t.get('date') == now.date().isoformat()
+            ],
             'status': 'arrived' if arrived_for_occ else 'already_at_campus_same_day',
             'statusLabel': 'Arrived at campus' if arrived_for_occ else 'Already at campus',
         }

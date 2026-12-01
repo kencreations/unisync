@@ -146,3 +146,11 @@ Diagnosed and fixed the nonfunctional "On the way" button and geolocation state 
   - `app/templates/dashboard/grades.html`, `app/static/js/grades.js`, `app/templates/dashboard/planner.html`, `app/templates/dashboard/ai.html`, `app/templates/dashboard/analytics.html`, `app/templates/dashboard/settings.html`: Updated `Archive` -> `Delete`, rebuilt Planner/AI/Analytics/Settings with V3 compact layouts, conversational AI bubbles, tabbed analytics, and grouped settings modals.
   - `docs/DESIGN_SYSTEM.md`, `docs/UI_UX_REVIEW.md`, `tests/test_smart_commute_v2.py`.
 - **Automated verification**: **156 passed, 1 skipped in 15.19s** (`pytest`).
+
+### 2026-12-01 UI V3 Refinement: Fixed Mobile Header, Compact Commute Card & Trip Details Modal
+- **Modified files**:
+  - `app/static/css/base.css`: Locked mobile `.app-layout` to `100dvh` with fixed `.topbar` header (`env(safe-area-inset-top)`), fixed bottom nav, and single scrollable `.workspace-body` (`min-height: 0; overflow-y: auto`), plus `.v3-hero-btn-sm` and `.v3-hero-fare-pill` compact hero styles.
+  - `app/__init__.py`: Added `duration_hm` Jinja filter (`81` -> `1h 21m`).
+  - `app/services/commute_service.py` & `app/routes/v2.py`: Added `link_existing_commute_expense()` (`POST /api/v2/commute/link-expense`) for explicit reconciliation of unlinked transportation expenses from today (never auto-linking silently).
+  - `app/templates/dashboard/overview.html` & `app/static/js/smart_commute.js`: Compacted the Next-Class hero card (using `duration_hm`, compact `Log Fare` / `✓ Fare logged · ₱X.XX` pill, and `|peso` comma-grouped balance formatting), moved Trip Details into `#trip-details-modal` (no inline card expansion), and added optional existing-fare linking in `#commute-expense-modal`.
+- **Automated verification**: **156 passed, 1 skipped in 24.05s** (`pytest`).

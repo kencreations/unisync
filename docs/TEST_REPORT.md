@@ -114,6 +114,11 @@ NEXT: finish staged migration cycle detection and legacy mutation integrity, the
 - **Added Coverage (`tests/test_smart_commute_v2.py`)**:
   - `test_v3_redesign_delete_terminology_and_module_views`: Verified removal of duplicate `#btn-add-class`, presence of `#manage-subjects-modal`, `#sched-add-sheet`, `#task-filter-modal`, `#trash-modal`, `completed` tab (no `archived` tab), `.v3-progress-strip` in Planner, `#ai-chat-feed` in AI, `#an-panel-academics` in Analytics, and `#settings-commute-modal` in Settings.
 
+## 2026-12-01 UI V3 Refinement Regression Run
+- **Command**: `.\.venv\Scripts\python.exe -m pytest`
+- **Result**: `156 passed, 1 skipped in 24.05s` (0 failed; `test_live_postgres_store_roundtrip` skipped pending `TEST_DATABASE_URL`).
+- **Verified**: `duration_hm` (`81` -> `1h 21m`), `#trip-details-modal` on `/app`, `Fare logged · ₱24.00` compact confirmation, and explicit `/api/v2/commute/link-expense` reconciliation (rejecting non-transportation expenses).
+
 ## 2026-12-01 Mobile UI V2 & Transaction Timestamp Regression Run
 - **Command**: `.\.venv\Scripts\python.exe -m pytest`
 - **Result**: `151 passed in 20.56s` (0 failed, 0 skipped).
@@ -135,6 +140,11 @@ NEXT: finish staged migration cycle detection and legacy mutation integrity, the
 - **Result**: `156 passed, 1 skipped in 15.19s` (0 failed; `test_live_postgres_store_roundtrip` skipped pending `TEST_DATABASE_URL`).
 - **Added Coverage (`tests/test_smart_commute_v2.py`)**:
   - `test_v3_redesign_delete_terminology_and_module_views`: Verified removal of duplicate `#btn-add-class`, presence of `#manage-subjects-modal`, `#sched-add-sheet`, `#task-filter-modal`, `#trash-modal`, `completed` tab (no `archived` tab), `.v3-progress-strip` in Planner, `#ai-chat-feed` in AI, `#an-panel-academics` in Analytics, and `#settings-commute-modal` in Settings.
+
+## 2026-12-01 UI V3 Refinement Regression Run
+- **Command**: `.\.venv\Scripts\python.exe -m pytest`
+- **Result**: `156 passed, 1 skipped in 24.05s` (0 failed; `test_live_postgres_store_roundtrip` skipped pending `TEST_DATABASE_URL`).
+- **Verified**: `duration_hm` (`81` -> `1h 21m`), `#trip-details-modal` on `/app`, `Fare logged · ₱24.00` compact confirmation, and explicit `/api/v2/commute/link-expense` reconciliation (rejecting non-transportation expenses).
 
 ## 2026-12-01 Global Offline Header & Commute Expense Linking Regression Run
 - **Command**: `.\.venv\Scripts\python.exe -m pytest`
@@ -159,6 +169,11 @@ NEXT: finish staged migration cycle detection and legacy mutation integrity, the
 - **Added Coverage (`tests/test_smart_commute_v2.py`)**:
   - `test_v3_redesign_delete_terminology_and_module_views`: Verified removal of duplicate `#btn-add-class`, presence of `#manage-subjects-modal`, `#sched-add-sheet`, `#task-filter-modal`, `#trash-modal`, `completed` tab (no `archived` tab), `.v3-progress-strip` in Planner, `#ai-chat-feed` in AI, `#an-panel-academics` in Analytics, and `#settings-commute-modal` in Settings.
 
+## 2026-12-01 UI V3 Refinement Regression Run
+- **Command**: `.\.venv\Scripts\python.exe -m pytest`
+- **Result**: `156 passed, 1 skipped in 24.05s` (0 failed; `test_live_postgres_store_roundtrip` skipped pending `TEST_DATABASE_URL`).
+- **Verified**: `duration_hm` (`81` -> `1h 21m`), `#trip-details-modal` on `/app`, `Fare logged · ₱24.00` compact confirmation, and explicit `/api/v2/commute/link-expense` reconciliation (rejecting non-transportation expenses).
+
 ## 2026-12-01 Mobile UI V2 & Transaction Timestamp Regression Run
 - **Command**: `.\.venv\Scripts\python.exe -m pytest`
 - **Result**: `151 passed in 20.56s` (0 failed, 0 skipped).
@@ -180,3 +195,8 @@ NEXT: finish staged migration cycle detection and legacy mutation integrity, the
 - **Result**: `156 passed, 1 skipped in 15.19s` (0 failed; `test_live_postgres_store_roundtrip` skipped pending `TEST_DATABASE_URL`).
 - **Added Coverage (`tests/test_smart_commute_v2.py`)**:
   - `test_v3_redesign_delete_terminology_and_module_views`: Verified removal of duplicate `#btn-add-class`, presence of `#manage-subjects-modal`, `#sched-add-sheet`, `#task-filter-modal`, `#trash-modal`, `completed` tab (no `archived` tab), `.v3-progress-strip` in Planner, `#ai-chat-feed` in AI, `#an-panel-academics` in Analytics, and `#settings-commute-modal` in Settings.
+
+## 2026-12-01 UI V3 Refinement Regression Run
+- **Command**: `.\.venv\Scripts\python.exe -m pytest`
+- **Result**: `156 passed, 1 skipped in 24.05s` (0 failed; `test_live_postgres_store_roundtrip` skipped pending `TEST_DATABASE_URL`).
+- **Verified**: `duration_hm` (`81` -> `1h 21m`), `#trip-details-modal` on `/app`, `Fare logged · ₱24.00` compact confirmation, and explicit `/api/v2/commute/link-expense` reconciliation (rejecting non-transportation expenses).

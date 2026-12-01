@@ -24,7 +24,7 @@
             <small>{{ sc.startTimeLabel }} – {{ sc.endTimeLabel }} · {{ sc.room or 'Online' }}</small>
           </div>
           <div class="v3-hero-countdown">
-            <strong>{{ sc.minutesUntilClass }}m</strong>
+            <strong>{{ sc.minutesUntilClass|duration_hm }}</strong>
             <span>Starts in</span>
           </div>
         </div>
@@ -32,41 +32,26 @@
         <!-- State C: Compact Already at Campus Hero Card -->
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
           <div style="min-width:0;">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
               <span class="v3-hero-pill" id="sc-status-pill">✓ {{ 'Arrived at Campus' if sc.status == 'arrived' else 'At campus' }}</span>
               <small>{{ sc.campusName }}</small>
             </div>
-            <h3 style="margin:2px 0 4px;font-size:20px;color:#fff;">{{ sc.subjectLabel }}</h3>
+            <h3 style="margin:2px 0;font-size:19px;color:#fff;">{{ sc.subjectLabel }}</h3>
             <small>{{ sc.startTimeLabel }} – {{ sc.endTimeLabel }}{% if sc.room %} · {{ sc.room }}{% endif %}</small>
           </div>
           <div class="v3-hero-countdown">
-            <strong>{{ sc.minutesUntilClass }}m</strong>
+            <strong>{{ sc.minutesUntilClass|duration_hm }}</strong>
             <span>Starts in</span>
           </div>
         </div>
 
-        {% if sc.loggedExpense %}
-          <div class="sc-logged-expense" id="sc-logged-expense" style="background:rgba(184,243,228,0.16);border-color:rgba(184,243,228,0.35);">
-            <div>
-              <strong style="color:var(--mint);">✓ Transportation expense logged</strong>
-              <small style="color:rgba(255,255,255,0.85);">PHP {{ '%.2f'|format(sc.loggedExpense.amountCents / 100) }} · {{ sc.loggedExpense.accountName }} · {{ sc.loggedExpense.timestampLabel }}</small>
-            </div>
-            <a class="v3-hero-ghost" href="/app/finances#tx-{{ sc.loggedExpense.id }}">View ↗</a>
-          </div>
-        {% endif %}
-
-        <div class="v3-hero-actions">
-          {% if not sc.loggedExpense %}
-            <button type="button" class="v3-hero-btn" id="sc-open-expense-modal" data-open="commute-expense-modal" data-session-id="{{ arrived_trip.id }}">Log transportation expense</button>
+        <div class="v3-hero-actions" style="margin-top:10px;">
+          {% if sc.loggedExpense %}
+            <a class="v3-hero-fare-pill" id="sc-logged-expense" href="/app/finances#tx-{{ sc.loggedExpense.id }}">✓ Fare logged · {{ sc.loggedExpense.amountCents|peso }}</a>
+          {% else %}
+            <button type="button" class="v3-hero-btn-sm" id="sc-open-expense-modal" data-open="commute-expense-modal" data-session-id="{{ arrived_trip.id }}">Log Fare</button>
           {% endif %}
-          <details style="font-size:12px;color:rgba(255,255,255,0.85);">
-            <summary style="cursor:pointer;font-weight:600;color:#fff;">Trip details</summary>
-            <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-              <span>Arrived: <strong>{{ arrived_trip.actualArrivalLabel or 'Confirmed' }}</strong> ({{ arrived_trip.actualDurationMinutes or sc.travelMinutes }} min)</span>
-              <a style="color:var(--mint);font-weight:600;" href="/app/schedule">View Schedule ↗</a>
-              <button type="button" class="text-button" id="sc-undo-arrival" data-session-id="{{ arrived_trip.id }}" style="font-size:12px;color:#ffd6d6;">Correct arrival status</button>
-            </div>
-          </details>
+          <button type="button" class="v3-hero-ghost" id="sc-trip-details-btn" data-open="trip-details-modal">Trip Details</button>
         </div>
       {% else %}
         <!-- Header (switches cleanly between Pre-Commute and Active Commute) -->
@@ -207,22 +192,18 @@
     <a class="stat-card" href="/app/tasks" style="text-decoration:none;color:inherit;">
       <span>Pending tasks</span>
       <strong>{{ active_tasks|length }}</strong>
-      <small>Tap to view</small>
     </a>
     <a class="stat-card" href="/app/finances" style="text-decoration:none;color:inherit;">
       <span>Available balance</span>
-      <strong>₱{{ '%.2f'|format((finance.totalCents or 0) / 100.0) }}</strong>
-      <small>{{ data.accounts|length }} wallets</small>
+      <strong>{{ (finance.totalCents or 0)|peso }}</strong>
     </a>
     <a class="stat-card" href="/app/grades" style="text-decoration:none;color:inherit;">
       <span>Academic standing</span>
       <strong>{{ (grade|string)+'%' if grade is not none else '—' }}</strong>
-      <small>{{ 'Current average' if grade is not none else 'Open grades' }}</small>
     </a>
     <a class="stat-card accent" href="/app/planner" style="text-decoration:none;color:inherit;">
       <span>Study sessions</span>
       <strong>{{ data.studySessions|length }}</strong>
-      <small>Planned blocks</small>
     </a>
   </div>
 
@@ -313,6 +294,43 @@
   </div>
 </dialog>
 
+<!-- Trip Details Modal / Mobile Bottom Sheet -->
+{% if arrived_trip %}
+<dialog id="trip-details-modal" class="modal modal-sm" aria-labelledby="td-title">
+  <div class="modal-header">
+    <div class="modal-header-text">
+      <h3 id="td-title">Trip Details</h3>
+      <p>{{ sc.campusName }}</p>
+    </div>
+    <button type="button" class="modal-close-btn" data-close aria-label="Close">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="v3-list" style="box-shadow:none;border:1px solid var(--line);">
+      <div class="v3-list-row"><span class="muted">Destination</span><strong>{{ sc.campusName }}</strong></div>
+      {% if arrived_trip.departureLabel %}<div class="v3-list-row"><span class="muted">Departed</span><strong>{{ arrived_trip.departureLabel }}</strong></div>{% endif %}
+      <div class="v3-list-row"><span class="muted">Arrived</span><strong>{{ arrived_trip.actualArrivalLabel or 'Confirmed' }}</strong></div>
+      <div class="v3-list-row"><span class="muted">Duration</span><strong>{{ arrived_trip.actualDurationMinutes or sc.travelMinutes }} min</strong></div>
+      <div class="v3-list-row"><span class="muted">Travel mode</span><strong>{{ arrived_trip.travelModeLabel or sc.travelModeLabel }}</strong></div>
+      <div class="v3-list-row"><span class="muted">Arrival status</span><strong>{{ sc.arrivalStatusLabel }}</strong></div>
+      {% if sc.loggedExpense %}
+        <div class="v3-list-row">
+          <span class="muted">Linked fare</span>
+          <a href="/app/finances#tx-{{ sc.loggedExpense.id }}" style="font-weight:700;color:var(--mint-deep);">{{ sc.loggedExpense.amountCents|peso }} · {{ sc.loggedExpense.accountName }} ↗</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="modal-footer" style="justify-content:space-between;">
+    <button type="button" class="text-button" id="sc-undo-arrival" data-session-id="{{ arrived_trip.id }}" style="color:#991b1b;font-size:12px;">Correct arrival status</button>
+    {% if not sc.loggedExpense %}
+      <button type="button" class="button small" data-close data-open="commute-expense-modal" data-session-id="{{ arrived_trip.id }}">Log Fare</button>
+    {% else %}
+      <a class="button small outline" href="/app/finances#tx-{{ sc.loggedExpense.id }}">View Transaction ↗</a>
+    {% endif %}
+  </div>
+</dialog>
+{% endif %}
+
 <!-- Optional Post-Commute Fare Logging Modal -->
 <dialog id="commute-expense-modal" class="modal modal-sm" aria-labelledby="ce-title">
   <div class="modal-header">
@@ -325,6 +343,20 @@
   <form id="commute-expense-form">
     <input type="hidden" name="commuteSessionId" id="ce-session-id" value="{{ arrived_trip.id if arrived_trip else (last_done.id if last_done else '') }}">
     <div class="modal-body">
+      {% if sc.get('unlinkedTransitExpenses') %}
+        <div class="notice" style="margin:0;padding:10px 12px;font-size:12px;">
+          <strong>Already recorded in Finances today?</strong>
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            <select id="ce-existing-tx" style="flex:1;padding:6px 8px;font-size:12px;">
+              <option value="">Select existing fare to link…</option>
+              {% for u in sc.unlinkedTransitExpenses %}
+                <option value="{{ u.id }}">{{ u.amountCents|peso }} · {{ u.accountName }} ({{ u.description }})</option>
+              {% endfor %}
+            </select>
+            <button type="button" class="button small outline" id="ce-link-existing-btn">Link</button>
+          </div>
+        </div>
+      {% endif %}
       <div class="notice" style="margin:0;padding:8px 12px;font-size:12px;">Category: <strong>Transportation</strong> · Linked to this commute</div>
       <label>Payment wallet
         <select name="accountId" required>

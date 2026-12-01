@@ -417,8 +417,9 @@ def test_commute_expense_linking_duplicate_guard_edit_void_and_rollback(tmp_path
     with restarted.session_transaction() as sess:
         sess.update(uid='alice', csrf='csrf-a2')
     html = restarted.get('/app').data.decode('utf-8')
-    assert 'Transportation expense logged' in html
-    assert 'PHP 25.00 · GCash' in html
+    assert 'Fare logged' in html
+    assert '₱25.00' in html
+    assert 'id="trip-details-modal"' in html
     assert f'/app/finances#tx-{tx_id}' in html
     assert 'id="sc-open-expense-modal"' not in html
     assert 'Transportation expense — ₱25.00' in html
@@ -449,12 +450,12 @@ def test_commute_expense_linking_duplicate_guard_edit_void_and_rollback(tmp_path
     }, headers={'X-CSRF-Token': 'csrf-b'})
     assert r_cross.status_code == 400
 
-    # 6) Edit linked transaction -> Overview reflects updated amount (PHP 35.00)
+    # 6) Edit linked transaction -> Overview reflects updated amount (₱35.00)
     r_edit = restarted.post('/api/v2/transaction-revise', json={
         'id': tx_id, 'amount': '35.00',
     }, headers={'X-CSRF-Token': 'csrf-a2'})
     assert r_edit.status_code == 200
-    assert 'PHP 35.00 · GCash' in restarted.get('/app').data.decode('utf-8')
+    assert '₱35.00' in restarted.get('/app').data.decode('utf-8')
 
     # 7) Void/delete linked transaction -> commute expense status resets & button reappears
     r_void = restarted.post('/api/v2/transaction-revise', json={
@@ -463,7 +464,7 @@ def test_commute_expense_linking_duplicate_guard_edit_void_and_rollback(tmp_path
     assert r_void.status_code == 200 and r_void.json['voided'] is True
     html_after_void = restarted.get('/app').data.decode('utf-8')
     assert 'id="sc-open-expense-modal"' in html_after_void
-    assert 'Transportation expense logged' not in html_after_void
+    assert 'Fare logged' not in html_after_void
 
     # 8) Re-log after voiding succeeds (PHP 30.00)
     r_relog = restarted.post('/api/v2/transactions', json={
@@ -602,4 +603,39 @@ def test_v3_redesign_delete_terminology_and_module_views(tmp_path):
     assert 'id="ai-chat-feed"' in client.get('/app/ai').data.decode('utf-8')
     assert 'id="an-panel-academics"' in client.get('/app/analytics').data.decode('utf-8')
     assert 'id="settings-commute-modal"' in client.get('/app/settings').data.decode('utf-8')
+
+    # duration_hm filter formatting
+    dur = app.jinja_env.filters['duration_hm']
+    assert dur(81) == '1h 21m'
+    assert dur(45) == '45m'
+    assert dur(120) == '2h'
+
+    # Explicit legacy transportation expense reconciliation (/api/v2/commute/link-expense)
+    from datetime import timedelta
+    tomorrow_day = (datetime.now(MANILA) + timedelta(days=1)).strftime('%A')
+    sub = store.add('alice', 'subjects', {'subjectCode': 'CPE 202', 'subjectName': 'Logic', 'schemaVersion': 2})
+    store.add('alice', 'classSessions', {'subjectId': sub, 'dayOfWeek': tomorrow_day, 'startTime': '09:00', 'endTime': '11:00', 'room': 'RM1', 'schemaVersion': 2})
+    r_acct = client.post('/api/v2/accounts', json={'name': 'GCash', 'type': 'ewallet', 'openingBalance': '500.00'}, headers={'X-CSRF-Token': 'csrf-a'})
+    acct_id = r_acct.json['id']
+    today_str = datetime.now(MANILA).strftime('%Y-%m-%d')
+    # Unlinked transportation expense + unlinked food expense
+    r_tx_tr = client.post('/api/v2/transactions', json={
+        'idempotencyKey': 'leg-tr-1', 'type': 'expense', 'categoryId': 'expense-transportation',
+        'accountId': acct_id, 'amount': '24.00', 'date': today_str, 'description': 'Legacy fare',
+    }, headers={'X-CSRF-Token': 'csrf-a'})
+    r_tx_fd = client.post('/api/v2/transactions', json={
+        'idempotencyKey': 'leg-fd-1', 'type': 'expense', 'categoryId': 'expense-food',
+        'accountId': acct_id, 'amount': '50.00', 'date': today_str, 'description': 'Lunch',
+    }, headers={'X-CSRF-Token': 'csrf-a'})
+    sess_id = client.post('/api/v2/commute/start', json={'latitude': 13.75, 'longitude': 121.05, 'accuracy': 20}, headers={'X-CSRF-Token': 'csrf-a'}).json['session']['id']
+    client.post('/api/v2/commute/arrive', json={'sessionId': sess_id}, headers={'X-CSRF-Token': 'csrf-a'})
+
+    # Non-transportation expense rejected
+    assert client.post('/api/v2/commute/link-expense', json={'sessionId': sess_id, 'transactionId': r_tx_fd.json['id']}, headers={'X-CSRF-Token': 'csrf-a'}).status_code == 400
+    # Valid explicit link succeeds & Overview shows Fare logged · ₱24.00
+    r_link = client.post('/api/v2/commute/link-expense', json={'sessionId': sess_id, 'transactionId': r_tx_tr.json['id']}, headers={'X-CSRF-Token': 'csrf-a'})
+    assert r_link.status_code == 200
+    ov_html = client.get('/app').data.decode('utf-8')
+    assert 'Fare logged · ₱24.00' in ov_html
+    assert 'id="sc-open-expense-modal"' not in ov_html
 

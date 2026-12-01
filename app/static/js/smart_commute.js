@@ -291,6 +291,21 @@ document.querySelectorAll('[data-open="commute-expense-modal"]').forEach(btn => 
   });
 });
 
+$('#ce-link-existing-btn')?.addEventListener('click', async () => {
+  const txId = $('#ce-existing-tx')?.value;
+  const sid = $('#ce-session-id')?.value;
+  const st = $('#ce-status');
+  if (!txId) { if (st) st.textContent = 'Select an existing transportation expense first.'; return; }
+  if (st) st.textContent = 'Linking existing fare…';
+  try {
+    await postCommute('/api/v2/commute/link-expense', { sessionId: sid, transactionId: txId });
+    $('#commute-expense-modal')?.close();
+    location.reload();
+  } catch (err) {
+    if (st) st.textContent = err.message;
+  }
+});
+
 let submittingExpense = false;
 $('#commute-expense-form')?.addEventListener('submit', async e => {
   e.preventDefault();

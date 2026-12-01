@@ -63,7 +63,14 @@ def create_app(test_config=None):
             from .services.auth_service import verify_session
             g.user = verify_session(cookie)
     from .services.calendar_service import format_time_12h, format_time_range, format_time_ampm, format_time_range_ampm
+    def _duration_hm(minutes):
+        m = max(0, int(round(float(minutes or 0))))
+        if m >= 60:
+            h, rem = divmod(m, 60)
+            return f'{h}h {rem}m' if rem else f'{h}h'
+        return f'{m}m'
     app.jinja_env.filters['peso'] = lambda value: f'₱{value / 100:,.2f}'
+    app.jinja_env.filters['duration_hm'] = _duration_hm
     app.jinja_env.filters['time12'] = format_time_12h
     app.jinja_env.filters['time_range'] = format_time_range
     app.jinja_env.filters['ampm'] = format_time_ampm

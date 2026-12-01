@@ -270,6 +270,13 @@ def commute_undo_arrival():
     data=json_object()
     return atomic(store(),g.user['uid'],lambda state:undo_arrival_session(state,data))
 
+@bp.post('/commute/link-expense')
+@login_required
+def commute_link_expense():
+    from app.services.commute_service import link_existing_commute_expense
+    data=json_object()
+    return atomic(store(),g.user['uid'],lambda state:link_existing_commute_expense(state,data))
+
 @bp.post('/commute/cancel')
 @login_required
 def commute_cancel():
