@@ -1,63 +1,72 @@
 <div class="module-workspace">
-  <div class="card">
-    <div class="card-heading">
-      <h3>Your Workspace in Numbers</h3>
-      <a class="button small outline" href="/api/v2/export" download="unisync-export.json">⤓ Export Full Data (JSON)</a>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+    <div class="finance-tabs-bar" role="tablist" aria-label="Report categories" style="flex:1;">
+      <button type="button" class="fin-tab active" data-an-tab="academics" role="tab" aria-selected="true">Academics</button>
+      <button type="button" class="fin-tab" data-an-tab="productivity" role="tab">Productivity</button>
+      <button type="button" class="fin-tab" data-an-tab="finances" role="tab">Finances</button>
     </div>
-    
-    <div class="stats-grid" style="margin-top:20px;">
-      <div class="stat-card">
-        <span>Class Sessions Tracked</span>
-        <strong>{{ data.classSessions|length }}</strong>
-        <small>Across {{ data.subjects|length }} subjects</small>
-      </div>
-      <div class="stat-card">
-        <span>Active Tasks Captured</span>
-        <strong>{{ active_tasks|length }}</strong>
-        <small>{{ data.tasks|selectattr('completed')|list|length }} completed</small>
-      </div>
-      <div class="stat-card">
-        <span>Financial Transactions</span>
-        <strong>{{ data.transactions|length }}</strong>
-        <small>{{ data.accounts|length }} accounts tracked</small>
-      </div>
-      <div class="stat-card">
-        <span>Saved Commute Routes</span>
-        <strong>{{ data.commuteRoutes|length }}</strong>
-        <small>{{ data.savedLocations|length }} locations</small>
-      </div>
-    </div>
-
-    <hr style="border:0;border-top:1px solid var(--line);margin:30px 0;">
-
-    <div class="dashboard-grid">
-      <!-- Task Completion Stats -->
-      <div>
-        <h4>Task Completion Status</h4>
-        <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
-          {% for status_name in ['todo','doing','blocked','done'] %}
-            {% set cnt = data.tasks|selectattr('status','equalto',status_name)|list|length %}
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#f9f8fc;border-radius:6px;">
-              <span style="text-transform:capitalize;"><b>{{ status_name }}</b></span>
-              <span class="pill">{{ cnt }} task{{ 's' if cnt != 1 }}</span>
-            </div>
-          {% endfor %}
-        </div>
-      </div>
-
-      <!-- Financial Distribution -->
-      <div>
-        <h4>Account Balances Distribution</h4>
-        <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
-          {% for acc in data.accounts if acc.id != 'legacy-unassigned' %}
-            {% set bal = finance.balances.get(acc.id, 0) %}
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#f9f8fc;border-radius:6px;">
-              <span><b>{{ acc.name }}</b> ({{ acc.type }})</span>
-              <span style="font-weight:600;">₱{{ '%.2f'|format(bal / 100.0) }}</span>
-            </div>
-          {% endfor %}
-        </div>
-      </div>
-    </div>
+    <a class="button small outline" href="/api/v2/export" download="unisync-export.json">⤓ Export JSON</a>
   </div>
+
+  <!-- Tab 1: Academics -->
+  <section class="an-panel" id="an-panel-academics">
+    <div class="stats-grid">
+      <div class="stat-card"><span>Subjects</span><strong>{{ data.subjects|length }}</strong><small>Enrolled</small></div>
+      <div class="stat-card accent"><span>Class Meetings</span><strong>{{ data.classSessions|length }}</strong><small>Weekly blocks</small></div>
+    </div>
+    <div class="v3-list" style="margin-top:12px;">
+      {% for g in grade_groups %}
+        <div class="v3-list-row">
+          <div><strong>{{ g.subjectName or g.subjectCode }}</strong><div class="muted" style="font-size:12px;">{{ g.gradeLabel or 'Standing' }}</div></div>
+          <strong>{{ g.score }}%</strong>
+        </div>
+      {% else %}
+        <div class="v3-list-row"><span class="muted">No graded subjects yet.</span></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Tab 2: Productivity -->
+  <section class="an-panel" id="an-panel-productivity" style="display:none;">
+    <div class="stats-grid">
+      <div class="stat-card"><span>Active Tasks</span><strong>{{ active_tasks|length }}</strong><small>Pending</small></div>
+      <div class="stat-card accent"><span>Completed</span><strong>{{ data.tasks|selectattr('status','equalto','done')|list|length }}</strong><small>Finished</small></div>
+    </div>
+    <div class="v3-list" style="margin-top:12px;">
+      {% for status_name in ['todo','doing','blocked','done'] %}
+        {% set cnt = data.tasks|selectattr('status','equalto',status_name)|list|length %}
+        <div class="v3-list-row">
+          <strong style="text-transform:capitalize;">{{ status_name }}</strong>
+          <span class="pill">{{ cnt }} task{{ '' if cnt == 1 else 's' }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Tab 3: Finances -->
+  <section class="an-panel" id="an-panel-finances" style="display:none;">
+    <div class="stats-grid">
+      <div class="stat-card"><span>Total Balance</span><strong>₱{{ '%.2f'|format((finance.totalCents or 0) / 100.0) }}</strong><small>{{ data.accounts|length }} wallets</small></div>
+      <div class="stat-card"><span>Transactions</span><strong>{{ data.transactions|length }}</strong><small>Recorded entries</small></div>
+    </div>
+    <div class="v3-list" style="margin-top:12px;">
+      {% for acc in data.accounts if acc.id != 'legacy-unassigned' %}
+        <div class="v3-list-row">
+          <div><strong>{{ acc.name }}</strong><div class="muted" style="font-size:12px;">{{ acc.type|title }}</div></div>
+          <strong>₱{{ '%.2f'|format(finance.balances.get(acc.id, 0) / 100.0) }}</strong>
+        </div>
+      {% else %}
+        <div class="v3-list-row"><span class="muted">No wallets created yet.</span></div>
+      {% endfor %}
+    </div>
+  </section>
 </div>
+
+<script>
+document.querySelectorAll('[data-an-tab]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-an-tab]').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.an-panel').forEach(p => p.style.display = p.id === 'an-panel-' + btn.dataset.anTab ? '' : 'none');
+  });
+});
+</script>

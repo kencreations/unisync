@@ -166,7 +166,7 @@ $('#btn-duplicate-template')?.addEventListener('click', async () => {
 });
 
 $('#btn-archive-template')?.addEventListener('click', async () => {
-  if (!selectedTemplateId || !confirm('Archive this grading template? Existing subjects keep their saved snapshot.')) return;
+  if (!selectedTemplateId || !confirm('Delete this grading template? Existing subjects keep their saved snapshot.')) return;
   try {
     await v2Action('archive', { kind: 'gradingTemplates', id: selectedTemplateId });
     location.reload();
@@ -585,7 +585,7 @@ function openGradebookModal(subjectId) {
           </div>
           <div style="display:flex;gap:6px;">
             <button type="button" class="button small outline js-gb-edit" data-id="${item.id}">Edit</button>
-            <button type="button" class="button small outline js-gb-archive" data-id="${item.id}" style="color:#991b1b;">Archive</button>
+            <button type="button" class="button small outline js-gb-archive" data-id="${item.id}" style="color:#991b1b;">Delete</button>
           </div>
         </div>
       `;
@@ -672,7 +672,7 @@ $('#legacy-migrate-form')?.addEventListener('submit', async e => {
 });
 
 async function archiveAssessment(id) {
-  if (!confirm('Archive this assessment? Your subject grade will be recalculated.')) return;
+  if (!confirm('Delete this assessment? Your subject grade will be recalculated.')) return;
   try {
     await v2Action('archive', { kind: 'grades', id });
     location.reload();

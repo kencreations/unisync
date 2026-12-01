@@ -1,152 +1,169 @@
+{% set cprefs = smart_commute.prefs if smart_commute else {} %}
+{% set campus_geo = smart_commute.campus if smart_commute else {} %}
 <div class="module-workspace">
-  <div class="card settings-card">
-    <h3>Student Profile &amp; Planning Preferences</h3>
-    <p class="muted">These settings calibrate the intelligent study planner, allowance burn rate, and time display.</p>
-    
+  <div class="v3-list">
+    <button type="button" class="v3-list-row" data-open="settings-account-modal" style="width:100%;border-left:0;border-right:0;border-top:0;background:transparent;text-align:left;">
+      <div>
+        <strong>👤 Account, Academics &amp; Appearance</strong>
+        <div class="muted" style="font-size:12px;">{{ profile.get('name', 'Student') }} · {{ profile.get('time_format', '12h') }} · {{ profile.get('study_hours', 2) }}h/day goal</div>
+      </div>
+      <span class="muted">›</span>
+    </button>
+
+    <button type="button" class="v3-list-row" data-open="settings-commute-modal" id="open-commute-settings" style="width:100%;border-left:0;border-right:0;border-top:0;background:transparent;text-align:left;">
+      <div>
+        <strong>🚌 Commute, Location &amp; Notifications</strong>
+        <div class="muted" style="font-size:12px;">{{ profile.get('campus') or 'Campus not set' }} · {{ cprefs.get('travelMode', 'transit')|title }}</div>
+      </div>
+      <span class="muted">›</span>
+    </button>
+
+    <button type="button" class="v3-list-row" data-open="settings-offline-modal" style="width:100%;border-left:0;border-right:0;border-top:0;background:transparent;text-align:left;">
+      <div>
+        <strong>📡 Offline &amp; Synchronization</strong>
+        <div class="muted" style="font-size:12px;">IndexedDB snapshot, conflict-aware outbox &amp; offline workspace</div>
+      </div>
+      <span class="muted">›</span>
+    </button>
+
+    <button type="button" class="v3-list-row" data-open="settings-privacy-modal" style="width:100%;border-left:0;border-right:0;border-top:0;background:transparent;text-align:left;">
+      <div>
+        <strong>🔒 Data Export, Privacy &amp; Security</strong>
+        <div class="muted" style="font-size:12px;">Download JSON archive or request account deletion</div>
+      </div>
+      <span class="muted">›</span>
+    </button>
+  </div>
+</div>
+
+<!-- Account, Academics & Appearance Modal -->
+<dialog id="settings-account-modal" class="modal modal-md" aria-labelledby="sa-title">
+  <div class="modal-header">
+    <div class="modal-header-text"><h3 id="sa-title">Account &amp; Planning Preferences</h3><p>Calibrate planner, allowance, and time format.</p></div>
+    <button type="button" class="modal-close-btn" data-close aria-label="Close">×</button>
+  </div>
+  <div class="modal-body">
     <form class="record-form" data-endpoint="/api/settings">
-      <label>Your Name *
-        <input name="name" value="{{ profile.get('name','') }}" required maxlength="160">
-      </label>
+      <label>Your Name *<input name="name" value="{{ profile.get('name','') }}" required maxlength="160"></label>
       <div class="form-row">
         <label>Allowance amount (PHP)<input name="allowance_amount" type="number" min="0" step="0.01" value="{{ '%.2f'|format(profile.get('allowance_cents',0)/100) }}" required></label>
         <label>Allowance frequency<select name="allowance_frequency" required>{% for frequency in ['Daily','Weekly','Monthly','No regular allowance'] %}<option {% if profile.get('allowance_frequency')==frequency %}selected{% endif %}>{{ frequency }}</option>{% endfor %}</select></label>
-        <label>Preferred Daily Study Hours
-          <input name="study_hours" type="number" min="0.25" max="8" step="0.25" value="{{ profile.get('study_hours', 2) }}">
-        </label>
       </div>
       <div class="form-row">
-        <label>Time Format Preference
+        <label>Daily Study Hours<input name="study_hours" type="number" min="0.25" max="8" step="0.25" value="{{ profile.get('study_hours', 2) }}"></label>
+        <label>Time Format
           <select name="time_format">
             <option value="12h" {{ 'selected' if profile.get('time_format','12h')=='12h' }}>12-hour (AM / PM)</option>
             <option value="24h" {{ 'selected' if profile.get('time_format')=='24h' }}>24-hour</option>
           </select>
         </label>
       </div>
-      <label class="checkbox" style="margin-top:16px;">
+      <label class="checkbox" style="margin-top:10px;">
         <input name="personalization" type="checkbox" {{ 'checked' if profile.get('personalization') }}>
-        Enable personalized rule-based study planning &amp; suggestions
+        Enable personalized study planning &amp; suggestions
       </label>
-      <button class="button" style="margin-top:20px;">Save Student Preferences ↗</button>
+      <button class="button" style="margin-top:14px;">Save Student Preferences ↗</button>
       <p class="form-status" role="status"></p>
     </form>
+  </div>
+</dialog>
 
-    <hr style="border:0;border-top:1px solid var(--line);margin:30px 0;">
-
-    <!-- Smart Commute & Location Settings -->
-    {% set cprefs = smart_commute.prefs if smart_commute else {} %}
-    {% set campus_geo = smart_commute.campus if smart_commute else {} %}
-    <section id="commute-settings">
-      <h3>Smart Commute &amp; Location Settings</h3>
-      <p class="muted">
-        Automatically uses your onboarding campus:
-        <strong>{{ profile.get('school', 'Not set') }}{% if profile.get('campus') %} — {{ profile.get('campus') }}{% endif %}</strong>
-        ({{ campus_geo.get('verification_status', 'needs_confirmation')|replace('_', ' ')|title }}).
-      </p>
-
-      <form id="commute-prefs-form">
-        <div class="form-row">
-          <label>Preferred travel mode
-            <select name="travelMode" id="cp-mode">
-              <option value="transit" {{ 'selected' if cprefs.get('travelMode')=='transit' }}>Public transportation</option>
-              <option value="walking" {{ 'selected' if cprefs.get('travelMode')=='walking' }}>Walking</option>
-              <option value="driving" {{ 'selected' if cprefs.get('travelMode')=='driving' }}>Private car</option>
-              <option value="motorcycle" {{ 'selected' if cprefs.get('travelMode')=='motorcycle' }}>Motorcycle</option>
-              <option value="bicycle" {{ 'selected' if cprefs.get('travelMode')=='bicycle' }}>Bicycle</option>
-              <option value="custom" {{ 'selected' if cprefs.get('travelMode')=='custom' }}>Custom commute</option>
-            </select>
-          </label>
-          <label>Arrival safety buffer (minutes)
-            <input type="number" name="bufferMinutes" min="0" max="180" value="{{ cprefs.get('bufferMinutes', 15) }}" required>
-          </label>
-          <label>Manual commute duration fallback (min)
-            <input type="number" name="manualMinutes" min="1" max="600" value="{{ cprefs.get('manualMinutes', 30) }}" required>
-          </label>
-        </div>
-
-        <div class="form-row">
-          <label>Preparation reminder (min before departure)
-            <input type="number" name="prepReminderMinutes" min="5" max="120" value="{{ cprefs.get('prepReminderMinutes', 15) }}" required>
-          </label>
-          <label>Class reminder (min before class)
-            <input type="number" name="classReminderMinutes" min="15" max="360" value="{{ cprefs.get('classReminderMinutes', 120) }}" required>
-          </label>
-          <label>Estimated fare (PHP, optional)
-            <input type="number" name="estimatedFare" min="0" step="0.01" value="{{ '%.2f'|format(cprefs.get('estimatedFareCents', 0)/100) }}">
-          </label>
-        </div>
-
-        <div class="form-row">
-          <label>Optional Home / Boarding House Label
-            <input type="text" name="homeLabel" maxlength="160" value="{{ cprefs.get('homeLabel', '') }}" placeholder="e.g. Boarding House">
-          </label>
-          <label>Home Latitude (optional)
-            <input type="number" name="homeLat" step="any" value="{{ cprefs.get('homeLat', '') or '' }}" placeholder="e.g. 13.7565">
-          </label>
-          <label>Home Longitude (optional)
-            <input type="number" name="homeLng" step="any" value="{{ cprefs.get('homeLng', '') or '' }}" placeholder="e.g. 121.0583">
-          </label>
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
-          <label class="checkbox"><input type="checkbox" name="enabled" {{ 'checked' if cprefs.get('enabled', True) }}> Enable Smart Commute on Overview</label>
-          <label class="checkbox"><input type="checkbox" name="locationEnabled" {{ 'checked' if cprefs.get('locationEnabled') }}> Enable browser geolocation for live commute ETAs</label>
-          <label class="checkbox"><input type="checkbox" name="liveTrafficEnabled" {{ 'checked' if cprefs.get('liveTrafficEnabled', True) }}> Use live traffic routing when server API key is configured</label>
-          <label class="checkbox"><input type="checkbox" name="notificationsEnabled" {{ 'checked' if cprefs.get('notificationsEnabled', True) }}> Enable class &amp; departure notifications</label>
-        </div>
-
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
-          <button type="submit" class="button">Save Commute Settings ↗</button>
-          <button type="button" class="button outline" id="btn-enable-browser-push">Enable Browser Notifications</button>
-        </div>
-        <p id="commute-prefs-status" class="form-status" role="status"></p>
-      </form>
-
-      <!-- One-time Campus Pin Confirmation -->
-      <div class="notice" style="margin-top:18px;">
-        <strong>Campus Location Pin</strong>
-        <p style="margin:4px 0 8px;font-size:12px;">
-          {% if campus_geo.get('latitude') %}
-            Verified/Confirmed coordinates: {{ campus_geo.latitude }}, {{ campus_geo.longitude }} ({{ campus_geo.formatted_address }})
-          {% else %}
-            No verified coordinates yet for {{ profile.get('campus') or 'your campus' }}. Enter or confirm your campus coordinates once below.
-          {% endif %}
-        </p>
-        <form id="campus-pin-form" class="form-row" style="align-items:end;">
-          <label>Campus Latitude<input type="number" name="latitude" step="any" required value="{{ campus_geo.get('latitude') or '' }}" placeholder="13.7844"></label>
-          <label>Campus Longitude<input type="number" name="longitude" step="any" required value="{{ campus_geo.get('longitude') or '' }}" placeholder="121.0744"></label>
-          <button type="submit" class="button small outline">Confirm Campus Location</button>
-        </form>
-        <p id="campus-pin-status" class="form-status" role="status"></p>
+<!-- Commute, Location & Notifications Modal -->
+<dialog id="settings-commute-modal" class="modal modal-lg" aria-labelledby="sc-set-title">
+  <div class="modal-header">
+    <div class="modal-header-text"><h3 id="sc-set-title">Smart Commute &amp; Location</h3><p>{{ profile.get('school', 'Not set') }}{% if profile.get('campus') %} — {{ profile.get('campus') }}{% endif %}</p></div>
+    <button type="button" class="modal-close-btn" data-close aria-label="Close">×</button>
+  </div>
+  <div class="modal-body" id="commute-settings">
+    <form id="commute-prefs-form">
+      <div class="form-row">
+        <label>Travel mode
+          <select name="travelMode" id="cp-mode">
+            <option value="transit" {{ 'selected' if cprefs.get('travelMode')=='transit' }}>Public transportation</option>
+            <option value="walking" {{ 'selected' if cprefs.get('travelMode')=='walking' }}>Walking</option>
+            <option value="driving" {{ 'selected' if cprefs.get('travelMode')=='driving' }}>Private car</option>
+            <option value="motorcycle" {{ 'selected' if cprefs.get('travelMode')=='motorcycle' }}>Motorcycle</option>
+            <option value="bicycle" {{ 'selected' if cprefs.get('travelMode')=='bicycle' }}>Bicycle</option>
+            <option value="custom" {{ 'selected' if cprefs.get('travelMode')=='custom' }}>Custom commute</option>
+          </select>
+        </label>
+        <label>Safety buffer (min)<input type="number" name="bufferMinutes" min="0" max="180" value="{{ cprefs.get('bufferMinutes', 15) }}" required></label>
+        <label>Fallback duration (min)<input type="number" name="manualMinutes" min="1" max="600" value="{{ cprefs.get('manualMinutes', 30) }}" required></label>
       </div>
-    </section>
+      <div class="form-row">
+        <label>Prep reminder (min)<input type="number" name="prepReminderMinutes" min="5" max="120" value="{{ cprefs.get('prepReminderMinutes', 15) }}" required></label>
+        <label>Class reminder (min)<input type="number" name="classReminderMinutes" min="15" max="360" value="{{ cprefs.get('classReminderMinutes', 120) }}" required></label>
+        <label>Estimated fare (PHP)<input type="number" name="estimatedFare" min="0" step="0.01" value="{{ '%.2f'|format(cprefs.get('estimatedFareCents', 0)/100) }}"></label>
+      </div>
+      <div class="form-row">
+        <label>Home Label<input type="text" name="homeLabel" maxlength="160" value="{{ cprefs.get('homeLabel', '') }}" placeholder="e.g. Boarding House"></label>
+        <label>Home Latitude<input type="number" name="homeLat" step="any" value="{{ cprefs.get('homeLat', '') or '' }}"></label>
+        <label>Home Longitude<input type="number" name="homeLng" step="any" value="{{ cprefs.get('homeLng', '') or '' }}"></label>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+        <label class="checkbox"><input type="checkbox" name="enabled" {{ 'checked' if cprefs.get('enabled', True) }}> Enable Smart Commute on Home</label>
+        <label class="checkbox"><input type="checkbox" name="locationEnabled" {{ 'checked' if cprefs.get('locationEnabled') }}> Enable browser geolocation for live ETAs</label>
+        <label class="checkbox"><input type="checkbox" name="liveTrafficEnabled" {{ 'checked' if cprefs.get('liveTrafficEnabled', True) }}> Use live traffic routing when API key is configured</label>
+        <label class="checkbox"><input type="checkbox" name="notificationsEnabled" {{ 'checked' if cprefs.get('notificationsEnabled', True) }}> Enable class &amp; departure notifications</label>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+        <button type="submit" class="button small">Save Commute Settings</button>
+        <button type="button" class="button small outline" id="btn-enable-browser-push">Enable Browser Notifications</button>
+      </div>
+      <p id="commute-prefs-status" class="form-status" role="status"></p>
+    </form>
 
-    <hr style="border:0;border-top:1px solid var(--line);margin:30px 0;">
-
-    <h3>Offline availability</h3><p>The application and your SQLite data work without internet while your local Flask server is running. Google sign-in and email recovery require connectivity. If the browser loses access to Flask, a cached offline page is available; edits are not queued. Native Android packaging and background synchronization are not implemented.</p>
-    <hr>
-    <h3>Data Portability &amp; Export</h3>
-    <p class="muted">Export your full UniSync records—including subjects, class sessions, tasks, financial ledger, budgets, grades, and commute routes—as a machine-readable JSON file.</p>
-    <div style="margin-top:12px;">
-      <a class="button small outline" href="/api/v2/export" download="unisync-export.json">⤓ Download My Data (JSON)</a>
+    <div class="notice" style="margin-top:14px;">
+      <strong>Campus Location Pin</strong>
+      <p style="margin:4px 0 8px;font-size:12px;">
+        {% if campus_geo.get('latitude') %}Verified: {{ campus_geo.latitude }}, {{ campus_geo.longitude }} ({{ campus_geo.formatted_address }}){% else %}Enter or confirm campus coordinates below.{% endif %}
+      </p>
+      <form id="campus-pin-form" class="form-row" style="align-items:end;">
+        <label>Campus Lat<input type="number" name="latitude" step="any" required value="{{ campus_geo.get('latitude') or '' }}"></label>
+        <label>Campus Lng<input type="number" name="longitude" step="any" required value="{{ campus_geo.get('longitude') or '' }}"></label>
+        <button type="submit" class="button small outline">Confirm Pin</button>
+      </form>
+      <p id="campus-pin-status" class="form-status" role="status"></p>
     </div>
+  </div>
+</dialog>
 
-    <hr style="border:0;border-top:1px solid var(--line);margin:30px 0;">
+<!-- Offline & Sync Modal -->
+<dialog id="settings-offline-modal" class="modal modal-sm" aria-labelledby="so-title">
+  <div class="modal-header">
+    <div class="modal-header-text"><h3 id="so-title">Offline &amp; Synchronization</h3></div>
+    <button type="button" class="modal-close-btn" data-close aria-label="Close">×</button>
+  </div>
+  <div class="modal-body">
+    <p style="margin:0 0 12px;font-size:13px;">Tasks and personal events can be cached on this device and edited offline, then synchronized with conflict checks when connectivity returns. Financial mutations remain online-only.</p>
+    <a class="button small" href="/static/offline-workspace.html">Open Offline Workspace ↗</a>
+  </div>
+</dialog>
 
-    <h3 style="color:#c93b3b;">Danger Zone: Request Account &amp; Data Deletion</h3>
-    <p class="muted">Submit an auditable deletion request for your account and all associated records. Deletions are processed according to student privacy regulations.</p>
-    <form id="delete-request-form" style="margin-top:12px;">
+<!-- Privacy & Data Modal -->
+<dialog id="settings-privacy-modal" class="modal modal-md" aria-labelledby="sp-title">
+  <div class="modal-header">
+    <div class="modal-header-text"><h3 id="sp-title">Data Export &amp; Account Deletion</h3></div>
+    <button type="button" class="modal-close-btn" data-close aria-label="Close">×</button>
+  </div>
+  <div class="modal-body">
+    <h4 style="margin:0 0 6px;">Data Portability</h4>
+    <p class="muted" style="margin:0 0 10px;font-size:12.5px;">Download all subjects, class sessions, tasks, financial records, grades, and commute history as JSON.</p>
+    <a class="button small outline" href="/api/v2/export" download="unisync-export.json">⤓ Download My Data (JSON)</a>
+    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0;">
+    <h4 style="margin:0 0 6px;color:#991b1b;">Delete Account &amp; Data</h4>
+    <form id="delete-request-form">
       <label>Type <b>DELETE MY DATA</b> to confirm:
         <input type="text" id="delete-confirm-input" placeholder="DELETE MY DATA" required>
       </label>
-      <button type="submit" class="button small outline" style="border-color:#e05353;color:#e05353;margin-top:10px;">
-        Request Account Deletion
-      </button>
+      <button type="submit" class="button small outline" style="border-color:#e05353;color:#e05353;margin-top:10px;">Request Account Deletion</button>
       <p id="delete-status" class="form-status" role="status"></p>
     </form>
   </div>
-</div>
+</dialog>
 
 <script type="module">
+if (location.hash === '#commute-settings') document.querySelector('#settings-commute-modal')?.showModal();
 const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
 async function postV2(url, body) {
   const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify(body) });

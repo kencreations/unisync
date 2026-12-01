@@ -1,92 +1,59 @@
+{% set use_24h = profile.get('time_format') == '24h' %}
+{% set alloc_sessions = study_plan|selectattr('date', 'defined')|list %}
 <div class="module-workspace">
-  <!-- Planner Header Stats -->
-  <div class="stats-grid">
-    <article class="stat-card accent">
-      <span>Recommended Sessions</span>
-      <strong>{{ study_plan|selectattr('date', 'defined')|list|length }}</strong>
-      <small>Optimized study blocks</small>
-    </article>
-    <article class="stat-card">
-      <span>Daily Study Goal</span>
-      <strong>{{ profile.get('study_hours', 2) }}h / day</strong>
-      <small>Configured in preferences</small>
-    </article>
-    <article class="stat-card">
-      <span>Expected Project Costs</span>
-      <strong>₱{{ '%.2f'|format((project_costs or 0) / 100.0) }}</strong>
-      <small>{{ 'Exceeds budget' if plan and plan.cost_alert else 'Within allowance' }}</small>
-    </article>
-    <article class="stat-card">
-      <span>Schedule Conflicts</span>
-      <strong>{{ plan.conflicts if plan else 0 }}</strong>
-      <small>Fixed class overlaps</small>
-    </article>
-  </div>
-
-  <div class="card" style="margin-top:20px;">
-    <div class="card-heading">
-      <div>
-        <div class="eyebrow">✧ PYTHON PLANNING ENGINE · DETERMINISTIC & EXPLAINABLE</div>
-        <h3 style="margin:4px 0;">Your Intelligent Study Timetable</h3>
-      </div>
+  <!-- Compact Summary Strip -->
+  <div class="v3-progress-strip" style="justify-content:space-between;flex-wrap:wrap;">
+    <div>
+      <strong style="font-size:15px;">{{ alloc_sessions|length }} study block{{ '' if alloc_sessions|length == 1 else 's' }}</strong>
+      <div class="muted" style="font-size:11.5px;">{{ profile.get('study_hours', 2) }}h/day goal · ₱{{ '%.2f'|format((project_costs or 0) / 100.0) }} project costs · {{ plan.conflicts if plan else 0 }} conflicts</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <a class="button small outline" href="/app/settings">Goal Settings</a>
       {% if profile.get('personalization') and study_plan %}
-        <button class="button small" id="approve-plan-v2-btn">Approve & Save Study Plan ↗</button>
+        <button class="button small" id="approve-plan-v2-btn">Approve Plan ↗</button>
       {% endif %}
     </div>
+  </div>
 
-    {% if not profile.get('personalization') %}
-      <div class="notice">
-        <b>Personalization is turned off.</b> Enable personalized rule-based recommendations in Settings to connect your class times, study preferences, and coursework deadlines into an intelligent study plan.
-        <div style="margin-top:10px;">
-          <a class="button small" href="/app/settings">Enable Personalization in Settings ↗</a>
-        </div>
-      </div>
-    {% else %}
-      <p style="font-size:13px;line-height:1.8;color:var(--ink);background:#f2effa;padding:14px 18px;border-radius:8px;">
-        {{ explanation }}
-      </p>
-
-      {% if plan and plan.conflicts > 0 %}
-        <div class="notice" style="background:#fff4f4;border-color:#f8d7d7;color:#c93b3b;">
-          ⚠ <b>{{ plan.conflicts }} scheduling conflict{{ 's' if plan.conflicts > 1 }} detected:</b> Check your Academic Schedule to ensure class times do not overlap.
-        </div>
-      {% endif %}
-
-      <!-- Sessions List -->
-      <div class="study-sessions-list" style="display:flex;flex-direction:column;gap:10px;margin-top:20px;">
-        {% for session in study_plan %}
-          {% if session.date %}
-            <div class="study-session-row" style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#f9f8fc;border:1px solid var(--line);border-radius:8px;">
-              <div style="display:flex;align-items:center;gap:12px;">
-                <span style="font-size:18px;">📖</span>
-                <div>
-                  <b style="font-size:13px;">{{ session.title }}</b>
-                  <small class="muted" style="display:block;">{{ session.hours }} hour{{ 's' if session.hours != 1 }} planned</small>
-                </div>
-              </div>
-              <div style="text-align:right;">
-                <span class="pill mint" style="font-weight:600;">{{ session.date }}</span>
-                <span class="pill">{{ session.start|ampm(profile.get('time_format')=='24h') }} – {{ session.end|ampm(profile.get('time_format')=='24h') }}</span>
-              </div>
-            </div>
-          {% else %}
-            <div class="study-session-row unallocated" style="padding:14px 18px;background:#fff8f0;border:1px solid #fed7aa;border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
-              <div>
-                <b style="color:#9a3412;">{{ session.title }}</b>
-                <small style="color:#c2410c;display:block;">⚠️ {{ session.unallocated_hours }} hours could not fit before deadline within your daily {{ profile.get('study_hours', 2) }}h study limit.</small>
-              </div>
-              <span class="pill" style="background:#ffedd5;color:#9a3412;">Capacity Overflow</span>
-            </div>
-          {% endif %}
-        {% else %}
-          <div class="empty">
-            <span>✧</span>
-            <h4>No active coursework tasks to schedule.</h4>
-            <p>Add tasks with deadlines and estimated hours in Tasks & Projects, and UniSync will automatically allocate study slots around your classes.</p>
-            <a class="button small" href="/app/tasks">+ Add Coursework Task</a>
-          </div>
-        {% endfor %}
+  {% if not profile.get('personalization') %}
+    <div class="card" style="margin-top:12px;">
+      <h3 style="margin:0 0 6px;">Enable Smart Study Planning</h3>
+      <p class="muted" style="margin:0 0 12px;font-size:13px;">Turn on rule-based personalization to automatically schedule study blocks around your class timetable and deadlines.</p>
+      <a class="button small" href="/app/settings">Enable in Settings ↗</a>
+    </div>
+  {% else %}
+    {% if plan and plan.conflicts > 0 %}
+      <div class="notice" style="background:#fef2f2;border-color:#fecaca;color:#991b1b;margin:10px 0;">
+        ⚠ <b>{{ plan.conflicts }} schedule conflict{{ 's' if plan.conflicts > 1 }} detected.</b> Review your Academic Schedule.
       </div>
     {% endif %}
-  </div>
+
+    <p class="muted" style="margin:10px 2px;font-size:12.5px;">{{ explanation }}</p>
+
+    {% if study_plan %}
+      <div class="v3-list">
+        {% for session in study_plan %}
+          {% if session.date %}
+            <div class="v3-list-row">
+              <div>
+                <strong>{{ session.title }}</strong>
+                <div class="muted" style="font-size:12px;">{{ session.date }} · {{ session.start|ampm(use_24h) }} – {{ session.end|ampm(use_24h) }}</div>
+              </div>
+              <span class="pill mint">{{ session.hours }}h</span>
+            </div>
+          {% else %}
+            <div class="v3-list-row" style="background:#fffbeb;">
+              <div>
+                <strong style="color:#9a3412;">{{ session.title }}</strong>
+                <div style="font-size:12px;color:#c2410c;">{{ session.unallocated_hours }}h overflow before deadline</div>
+              </div>
+              <span class="pill warning">Overflow</span>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card empty"><p class="muted" style="margin:0;">No active study blocks needed right now. Add tasks with due dates to generate blocks.</p></div>
+    {% endif %}
+  {% endif %}
 </div>

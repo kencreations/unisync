@@ -22,7 +22,7 @@
 <!-- Mobile-first Bottom Navigation Bar -->
 <nav class="mobile-bottom-nav" aria-label="Primary mobile navigation">
   <a class="{{ 'active' if module=='overview' }}" href="/app">
-    <span class="mbn-icon">▦</span><span class="mbn-label">Overview</span>
+    <span class="mbn-icon">▦</span><span class="mbn-label">Home</span>
   </a>
   <a class="{{ 'active' if module=='schedule' }}" href="/app/schedule">
     <span class="mbn-icon">▤</span><span class="mbn-label">Schedule</span>
@@ -31,7 +31,7 @@
     <span class="mbn-icon">☑</span><span class="mbn-label">Tasks</span>
   </a>
   <a class="{{ 'active' if module=='finances' }}" href="/app/finances">
-    <span class="mbn-icon">◷</span><span class="mbn-label">Finances</span>
+    <span class="mbn-icon">◷</span><span class="mbn-label">Finance</span>
   </a>
   <button type="button" class="mbn-more-btn {{ 'active' if module in ['grades','planner','ai','analytics','settings'] }}" id="mobile-more-toggle" aria-label="More modules" aria-expanded="false" aria-controls="mobile-more-sheet">
     <span class="mbn-icon">•••</span><span class="mbn-label">More</span>

@@ -72,12 +72,10 @@
           </p>
         </div>
 
-        <!-- Page Specific Top Action -->
+        <!-- Page Specific Top Action (desktop-only where mobile uses FAB) -->
         <div class="page-heading-actions">
-          {% if module == 'schedule' %}
-            <button class="button small" data-open="class-modal" id="btn-add-class">+ Add Class</button>
-          {% elif module == 'tasks' %}
-            <button class="button small" data-open="task-modal" id="btn-create-task">+ New Task</button>
+          {% if module == 'tasks' %}
+            <button class="button small desktop-only-btn" data-open="task-modal" id="btn-create-task">+ New Task</button>
           {% elif module == 'grades' %}
             <button class="button small outline" data-open="target-calculator-modal" id="btn-open-target">Target Calculator</button>
             <button class="button small" data-open="grading-templates-modal" id="btn-grading-settings">⚙ Grading Settings</button>

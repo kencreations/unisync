@@ -136,3 +136,13 @@ Diagnosed and fixed the nonfunctional "On the way" button and geolocation state 
   - `.gitignore`, `.env.example`, `docs/verification.md`: Tightened secret/DB/scratch exclusions and sanitized local paths.
   - `scripts/migrate_postgres.py`, `tests/test_postgres_compat.py`, `docs/DEPLOYMENT.md`, `docs/DATABASE_ARCHITECTURE.md`, `README.md`.
 - **Automated verification**: **155 passed, 1 skipped** (live PG roundtrip skipped without `TEST_DATABASE_URL`) in `18.32s`.
+
+### 2026-12-01 Complete Professional UI/UX Redesign V3
+- **Modified/Added files**:
+  - `app/static/css/base.css`, `app/templates/components/sidebar.html`, `app/templates/components/forms.html`, `app/templates/dashboard/index.html`: Established V3 design tokens (`#25164D`, `#7962C3`, `#B8F3E4`, `#F5F4F9`), `.v3-hero-card`, `.v3-list`, `.v3-fab`, `.v3-progress-strip`, `.v3-chat-wrap`, renamed bottom nav to `Home` / `Finance`, replaced user-facing `Archive` buttons with `Delete`, and removed duplicate Schedule/Tasks top buttons on mobile.
+  - `app/templates/dashboard/overview.html`: Redesigned Overview around the `.v3-hero-card` Next Class hero, removed empty containers and redundant sections.
+  - `app/templates/dashboard/schedule.html`: Fixed 7-day calendar date calculation (`mondayBase + weekOffset * 7 + idx`) so weekday chips show actual calendar dates, replaced inline `Manage Subjects` with `#manage-subjects-modal`, added mobile `.v3-fab` + `#sched-add-sheet`, and deduplicated identical subject code/name labels.
+  - `app/templates/dashboard/tasks.html`: Replaced 4-card summary with `.v3-progress-strip`, moved filters to `#task-filter-modal`, changed tabs to `Tasks / Projects / Completed` + `#trash-modal`, and added contextual `.v3-fab`.
+  - `app/templates/dashboard/grades.html`, `app/static/js/grades.js`, `app/templates/dashboard/planner.html`, `app/templates/dashboard/ai.html`, `app/templates/dashboard/analytics.html`, `app/templates/dashboard/settings.html`: Updated `Archive` -> `Delete`, rebuilt Planner/AI/Analytics/Settings with V3 compact layouts, conversational AI bubbles, tabbed analytics, and grouped settings modals.
+  - `docs/DESIGN_SYSTEM.md`, `docs/UI_UX_REVIEW.md`, `tests/test_smart_commute_v2.py`.
+- **Automated verification**: **156 passed, 1 skipped in 15.19s** (`pytest`).

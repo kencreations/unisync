@@ -6,63 +6,37 @@
 {% set archived_tasks = state.tasks.values()|selectattr('archivedAt','defined')|list %}
 {% set priority_labels = {1:'Low', 2:'Below normal', 3:'Normal', 4:'High', 5:'Urgent'} %}
 
+{% set total_t = data.tasks|length %}
+{% set done_t = completed_tasks|length %}
+{% set progress_pct = (100 * done_t // total_t) if total_t else 0 %}
 <div class="module-workspace" id="tasks-workspace">
-  <!-- Compact Summary Strip -->
-  <div class="stats-grid">
-    <article class="stat-card">
-      <span>Pending tasks</span>
-      <strong>{{ pending_tasks|length }}</strong>
-      <small>To do, doing &amp; blocked</small>
-    </article>
-    <article class="stat-card accent">
-      <span>Due today</span>
-      <strong>{{ due_today_tasks|length }}</strong>
-      <small>{{ today_iso }}</small>
-    </article>
-    <article class="stat-card">
-      <span>Completed</span>
-      <strong>{{ completed_tasks|length }}</strong>
-      <small>Finished tasks</small>
-    </article>
-    <article class="stat-card">
-      <span>Active projects</span>
-      <strong>{{ data.projects|rejectattr('status','equalto','done')|list|length }}</strong>
-      <small>{{ data.projects|length }} total projects</small>
-    </article>
+  <!-- Compact Progress Strip (replaces oversized 4-card summary) -->
+  <div class="v3-progress-strip">
+    <div style="min-width:110px;">
+      <strong style="font-size:15px;">{{ pending_tasks|length }} Pending tasks</strong>
+      <div class="muted" style="font-size:11.5px;">{{ due_today_tasks|length }} due today · {{ done_t }} done</div>
+    </div>
+    <div class="v3-progress-track" aria-label="Task completion progress">
+      <div class="v3-progress-fill" style="width:{{ progress_pct }}%;"></div>
+    </div>
+    <strong style="font-size:13px;color:var(--ink);">{{ progress_pct }}%</strong>
   </div>
 
-  <!-- Internal Tabs -->
-  <div class="finance-tabs-bar" role="tablist" aria-label="Tasks and projects sections">
-    <button type="button" class="fin-tab active" data-tp-tab="tasks" role="tab" aria-selected="true">Tasks ({{ data.tasks|length }})</button>
-    <button type="button" class="fin-tab" data-tp-tab="projects" role="tab">Projects ({{ data.projects|length }})</button>
-    <button type="button" class="fin-tab" data-tp-tab="archived" role="tab">Archived ({{ archived_tasks|length }})</button>
+  <!-- Internal Tabs: Tasks / Projects / Completed + Trash button -->
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+    <div class="finance-tabs-bar" role="tablist" aria-label="Tasks and projects sections" style="flex:1;">
+      <button type="button" class="fin-tab active" data-tp-tab="tasks" role="tab" aria-selected="true">Tasks ({{ pending_tasks|length }})</button>
+      <button type="button" class="fin-tab" data-tp-tab="projects" role="tab">Projects ({{ data.projects|length }})</button>
+      <button type="button" class="fin-tab" data-tp-tab="completed" role="tab">Completed ({{ done_t }})</button>
+    </div>
+    <button type="button" class="v3-icon-btn" data-open="trash-modal" title="Recently Deleted ({{ archived_tasks|length }})" aria-label="Recently Deleted">🗑</button>
   </div>
 
   <!-- ================= TAB 1: TASKS ================= -->
   <section class="tp-panel active" id="tp-panel-tasks">
-    <div class="toolbar">
-      <div class="toolbar-left" style="flex:1;">
-        <input id="task-search" type="search" placeholder="Search task or subject…" style="max-width:210px;padding:7px 12px;font-size:12px;">
-        <select id="task-filter" style="width:auto;padding:7px 10px;font-size:12px;">
-          <option value="">All statuses</option>
-          <option value="todo">To do</option>
-          <option value="doing">In progress</option>
-          <option value="blocked">Blocked</option>
-          <option value="done">Completed</option>
-          <option value="overdue">Overdue</option>
-        </select>
-        <select id="task-subject-filter" style="width:auto;padding:7px 10px;font-size:12px;">
-          <option value="">All subjects</option>
-          {% for s in data.subjects %}<option value="{{ s.id }}">{{ s.subjectCode or s.subjectName }}</option>{% endfor %}
-        </select>
-        <select id="task-cat-filter" style="width:auto;padding:7px 10px;font-size:12px;">
-          <option value="">All categories</option>
-          {% for c in data.taskCategories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
-        </select>
-      </div>
-      <div class="toolbar-actions">
-        <button type="button" class="button small outline" data-open="category-modal">+ Category</button>
-      </div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:4px;">
+      <input id="task-search" type="search" placeholder="Search tasks…" style="flex:1;padding:9px 12px;font-size:13px;">
+      <button type="button" class="v3-icon-btn" data-open="task-filter-modal" id="btn-task-filters" aria-label="Filter tasks" title="Filter & Categories">⚙</button>
     </div>
 
     {% macro render_task_group(group_title, items, badge_cls='') %}
@@ -135,17 +109,16 @@
     {% endfor %}
 
     <div id="task-list">
-      {% if not data.tasks %}
+      {% if not pending_tasks %}
         <div class="card empty" style="margin-top:14px;">
-          <h4>A clear task list.</h4>
-          <p>Add your coursework and personal deadlines when you are ready.</p>
+          <h4>All caught up.</h4>
+          <p>No pending tasks right now.</p>
         </div>
       {% else %}
         {{ render_task_group('Overdue', overdue_list, 'danger') }}
         {{ render_task_group('Today', today_list, 'mint') }}
         {{ render_task_group('Upcoming', upcoming_list) }}
         {{ render_task_group('No due date', nodate_list) }}
-        {{ render_task_group('Completed', completed_tasks) }}
       {% endif %}
     </div>
   </section>
@@ -193,20 +166,72 @@
     </div>
   </section>
 
-  <!-- ================= TAB 3: ARCHIVED ================= -->
-  <section class="tp-panel" id="tp-panel-archived" style="display:none;">
-    <section class="card" style="padding:18px;">
-      <h3>Archived Tasks</h3>
-      {% for item in archived_tasks %}
-        <article class="record-row">
-          <div><strong>{{ item.title }}</strong><p class="muted">Archived · Due {{ item.dueDate or 'No date' }}</p></div>
-        </article>
-      {% else %}
-        <p class="muted" style="margin:0;">No archived tasks.</p>
-      {% endfor %}
-    </section>
+  <!-- ================= TAB 3: COMPLETED ================= -->
+  <section class="tp-panel" id="tp-panel-completed" style="display:none;">
+    {% if completed_tasks %}
+      {{ render_task_group('Completed Tasks', completed_tasks, 'mint') }}
+    {% else %}
+      <div class="card empty" style="margin-top:12px;"><p class="muted" style="margin:0;">Completed tasks will appear here.</p></div>
+    {% endif %}
   </section>
 </div>
+
+<!-- Mobile FAB (contextual: opens New Task or New Project) -->
+<button type="button" class="v3-fab" id="tasks-fab" aria-label="Create task or project">+</button>
+
+<!-- Filter & Categories Modal -->
+<dialog id="task-filter-modal" class="modal modal-sm" aria-labelledby="tfm-title">
+  <div class="modal-header">
+    <div class="modal-header-text"><h3 id="tfm-title">Filter Tasks</h3><p>Refine by status, subject, or category.</p></div>
+    <button type="button" class="modal-close-btn" data-close aria-label="Close">×</button>
+  </div>
+  <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
+    <label>Status
+      <select id="task-filter">
+        <option value="">All statuses</option>
+        <option value="todo">To do</option>
+        <option value="doing">In progress</option>
+        <option value="blocked">Blocked</option>
+        <option value="overdue">Overdue</option>
+      </select>
+    </label>
+    <label>Subject
+      <select id="task-subject-filter">
+        <option value="">All subjects</option>
+        {% for s in data.subjects %}<option value="{{ s.id }}">{{ s.subjectCode or s.subjectName }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Category
+      <select id="task-cat-filter">
+        <option value="">All categories</option>
+        {% for c in data.taskCategories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="button" class="button outline small" data-close data-open="category-modal">+ New Category</button>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="button small" data-close>Done</button>
+  </div>
+</dialog>
+
+<!-- Recently Deleted (Trash) Modal -->
+<dialog id="trash-modal" class="modal modal-md" aria-labelledby="trm-title">
+  <div class="modal-header">
+    <div class="modal-header-text"><h3 id="trm-title">Recently Deleted</h3><p>Soft-deleted tasks preserved for history.</p></div>
+    <button type="button" class="modal-close-btn" data-close aria-label="Close">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="v3-list">
+      {% for item in archived_tasks %}
+        <div class="v3-list-row">
+          <div><strong>{{ item.title }}</strong><div class="muted" style="font-size:11.5px;">Deleted · Due {{ item.dueDate or 'No date' }}</div></div>
+        </div>
+      {% else %}
+        <p class="muted" style="padding:12px;margin:0;">Trash is empty.</p>
+      {% endfor %}
+    </div>
+  </div>
+</dialog>
 
 <!-- Project Detail Modal -->
 <dialog id="project-detail-modal" class="modal modal-md" aria-labelledby="pd-title">
@@ -222,11 +247,17 @@
 {% call f.dialog('project-modal','Project details','projects') %}{{ f.input('title','Project title') }}<label>Description<textarea name="description" maxlength="4000"></textarea></label>{{ f.subjects(data.subjects) }}{{ f.input('dueDate','Project deadline','date') }}{{ f.input('estimatedCost','Estimated cost (PHP)','number','0') }}{{ f.select('status','Project status',[('active','Active'),('done','Completed')]) }}{% endcall %}
 
 <script>
+let activeTpTab='tasks';
 document.querySelectorAll('[data-tp-tab]').forEach(btn=>{
   btn.addEventListener('click',()=>{
+    activeTpTab=btn.dataset.tpTab;
     document.querySelectorAll('[data-tp-tab]').forEach(b=>b.classList.toggle('active',b===btn));
-    document.querySelectorAll('.tp-panel').forEach(p=>p.style.display=p.id==='tp-panel-'+btn.dataset.tpTab?'':'none');
+    document.querySelectorAll('.tp-panel').forEach(p=>p.style.display=p.id==='tp-panel-'+activeTpTab?'':'none');
   });
+});
+document.querySelector('#tasks-fab')?.addEventListener('click',()=>{
+  const target=activeTpTab==='projects'?'#project-modal':'#task-modal';
+  document.querySelector(target)?.showModal();
 });
 const filterMore=()=>{
   const sub=document.querySelector('#task-subject-filter')?.value||'';

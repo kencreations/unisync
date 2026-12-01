@@ -10,5 +10,5 @@
 {% macro dialog(id,title,action) -%}
 <dialog id="{{ id }}" class="modal modal-lg" aria-labelledby="{{ id }}-title"><form class="v2-form" data-action="{{ action }}"><header class="modal-header"><h3 id="{{ id }}-title">{{ title }}</h3><button type="button" class="text-button" data-close aria-label="Close">×</button></header><div class="modal-body"><input name="id" type="hidden">{{ caller() }}<p class="form-status" role="status"></p></div><footer class="modal-footer"><button type="button" class="button outline" data-close>Cancel</button><button class="button" type="submit">Save</button></footer></form></dialog>
 {%- endmacro %}
-{% macro archive(kind,id) -%}<button type="button" class="text-button" data-archive="{{ kind }}" data-id="{{ id }}">Archive</button>{%- endmacro %}
+{% macro archive(kind,id) -%}<button type="button" class="text-button" data-archive="{{ kind }}" data-id="{{ id }}" style="color:#991b1b;">Delete</button>{%- endmacro %}
 {% macro edit(kind,id,dialog) -%}<button type="button" class="text-button" data-edit="{{ kind }}" data-id="{{ id }}" data-dialog="{{ dialog }}">Edit</button>{%- endmacro %}

@@ -573,3 +573,33 @@ def test_mobile_ui_v2_shell_schedule_overview_and_tx_timestamps(tmp_path):
     assert ov2['recentTransactions'][1]['timeLabel'] == '9:00 AM'
     assert ov2['recentTransactions'][1]['amountCents'] == 5500
 
+
+def test_v3_redesign_delete_terminology_and_module_views(tmp_path):
+    cfg = {'TESTING': True, 'SECRET_KEY': 'test', 'DATABASE': str(tmp_path / 'v3.sqlite'), 'PRODUCTION': False}
+    app = create_app(cfg)
+    store = app.extensions['store']
+    store.save_profile('alice', {'onboarding_complete': True, 'email': 'alice@example.com'})
+
+    client = app.test_client()
+    with client.session_transaction() as sess:
+        sess.update(uid='alice', csrf='csrf-a')
+
+    # Schedule: no duplicate #btn-add-class, has Manage Subjects modal & FAB sheet
+    sched = client.get('/app/schedule').data.decode('utf-8')
+    assert 'id="btn-add-class"' not in sched
+    assert 'id="manage-subjects-modal"' in sched
+    assert 'id="sched-add-sheet"' in sched
+
+    # Tasks: Delete terminology, filter modal, trash modal, no Archived primary tab
+    tasks = client.get('/app/tasks').data.decode('utf-8')
+    assert 'id="task-filter-modal"' in tasks
+    assert 'id="trash-modal"' in tasks
+    assert 'data-tp-tab="completed"' in tasks
+    assert 'data-tp-tab="archived"' not in tasks
+
+    # Planner, AI, Analytics, Settings V3 views
+    assert 'v3-progress-strip' in client.get('/app/planner').data.decode('utf-8')
+    assert 'id="ai-chat-feed"' in client.get('/app/ai').data.decode('utf-8')
+    assert 'id="an-panel-academics"' in client.get('/app/analytics').data.decode('utf-8')
+    assert 'id="settings-commute-modal"' in client.get('/app/settings').data.decode('utf-8')
+

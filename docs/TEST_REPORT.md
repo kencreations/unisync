@@ -108,6 +108,12 @@ NEXT: finish staged migration cycle detection and legacy mutation integrity, the
   - `test_postgres_schema_contains_required_tables_and_indexes`: Verified `schema_migrations`, `users_email_lower_idx`, `records`, `campus_locations`, `tasks_v2`.
   - `test_vercel_wsgi_entrypoint_imports_without_starting_server`: Verified `app.py` exports `app` and serves `/login` (`200`).
 
+## 2026-12-01 UI/UX Redesign V3 Regression Run
+- **Command**: `.\.venv\Scripts\python.exe -m pytest`
+- **Result**: `156 passed, 1 skipped in 15.19s` (0 failed; `test_live_postgres_store_roundtrip` skipped pending `TEST_DATABASE_URL`).
+- **Added Coverage (`tests/test_smart_commute_v2.py`)**:
+  - `test_v3_redesign_delete_terminology_and_module_views`: Verified removal of duplicate `#btn-add-class`, presence of `#manage-subjects-modal`, `#sched-add-sheet`, `#task-filter-modal`, `#trash-modal`, `completed` tab (no `archived` tab), `.v3-progress-strip` in Planner, `#ai-chat-feed` in AI, `#an-panel-academics` in Analytics, and `#settings-commute-modal` in Settings.
+
 ## 2026-12-01 Mobile UI V2 & Transaction Timestamp Regression Run
 - **Command**: `.\.venv\Scripts\python.exe -m pytest`
 - **Result**: `151 passed in 20.56s` (0 failed, 0 skipped).
@@ -123,6 +129,12 @@ NEXT: finish staged migration cycle detection and legacy mutation integrity, the
   - `test_sql_translation_handles_placeholders_email_and_pragmas`: Verified `?` -> `%s` outside quotes, `LOWER(email)`, `BEGIN`, and `PRAGMA` handling.
   - `test_postgres_schema_contains_required_tables_and_indexes`: Verified `schema_migrations`, `users_email_lower_idx`, `records`, `campus_locations`, `tasks_v2`.
   - `test_vercel_wsgi_entrypoint_imports_without_starting_server`: Verified `app.py` exports `app` and serves `/login` (`200`).
+
+## 2026-12-01 UI/UX Redesign V3 Regression Run
+- **Command**: `.\.venv\Scripts\python.exe -m pytest`
+- **Result**: `156 passed, 1 skipped in 15.19s` (0 failed; `test_live_postgres_store_roundtrip` skipped pending `TEST_DATABASE_URL`).
+- **Added Coverage (`tests/test_smart_commute_v2.py`)**:
+  - `test_v3_redesign_delete_terminology_and_module_views`: Verified removal of duplicate `#btn-add-class`, presence of `#manage-subjects-modal`, `#sched-add-sheet`, `#task-filter-modal`, `#trash-modal`, `completed` tab (no `archived` tab), `.v3-progress-strip` in Planner, `#ai-chat-feed` in AI, `#an-panel-academics` in Analytics, and `#settings-commute-modal` in Settings.
 
 ## 2026-12-01 Global Offline Header & Commute Expense Linking Regression Run
 - **Command**: `.\.venv\Scripts\python.exe -m pytest`
@@ -141,6 +153,12 @@ NEXT: finish staged migration cycle detection and legacy mutation integrity, the
   - `test_postgres_schema_contains_required_tables_and_indexes`: Verified `schema_migrations`, `users_email_lower_idx`, `records`, `campus_locations`, `tasks_v2`.
   - `test_vercel_wsgi_entrypoint_imports_without_starting_server`: Verified `app.py` exports `app` and serves `/login` (`200`).
 
+## 2026-12-01 UI/UX Redesign V3 Regression Run
+- **Command**: `.\.venv\Scripts\python.exe -m pytest`
+- **Result**: `156 passed, 1 skipped in 15.19s` (0 failed; `test_live_postgres_store_roundtrip` skipped pending `TEST_DATABASE_URL`).
+- **Added Coverage (`tests/test_smart_commute_v2.py`)**:
+  - `test_v3_redesign_delete_terminology_and_module_views`: Verified removal of duplicate `#btn-add-class`, presence of `#manage-subjects-modal`, `#sched-add-sheet`, `#task-filter-modal`, `#trash-modal`, `completed` tab (no `archived` tab), `.v3-progress-strip` in Planner, `#ai-chat-feed` in AI, `#an-panel-academics` in Analytics, and `#settings-commute-modal` in Settings.
+
 ## 2026-12-01 Mobile UI V2 & Transaction Timestamp Regression Run
 - **Command**: `.\.venv\Scripts\python.exe -m pytest`
 - **Result**: `151 passed in 20.56s` (0 failed, 0 skipped).
@@ -156,3 +174,9 @@ NEXT: finish staged migration cycle detection and legacy mutation integrity, the
   - `test_sql_translation_handles_placeholders_email_and_pragmas`: Verified `?` -> `%s` outside quotes, `LOWER(email)`, `BEGIN`, and `PRAGMA` handling.
   - `test_postgres_schema_contains_required_tables_and_indexes`: Verified `schema_migrations`, `users_email_lower_idx`, `records`, `campus_locations`, `tasks_v2`.
   - `test_vercel_wsgi_entrypoint_imports_without_starting_server`: Verified `app.py` exports `app` and serves `/login` (`200`).
+
+## 2026-12-01 UI/UX Redesign V3 Regression Run
+- **Command**: `.\.venv\Scripts\python.exe -m pytest`
+- **Result**: `156 passed, 1 skipped in 15.19s` (0 failed; `test_live_postgres_store_roundtrip` skipped pending `TEST_DATABASE_URL`).
+- **Added Coverage (`tests/test_smart_commute_v2.py`)**:
+  - `test_v3_redesign_delete_terminology_and_module_views`: Verified removal of duplicate `#btn-add-class`, presence of `#manage-subjects-modal`, `#sched-add-sheet`, `#task-filter-modal`, `#trash-modal`, `completed` tab (no `archived` tab), `.v3-progress-strip` in Planner, `#ai-chat-feed` in AI, `#an-panel-academics` in Analytics, and `#settings-commute-modal` in Settings.
