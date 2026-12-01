@@ -109,7 +109,6 @@
 {% endblock %}
 
 {% block scripts %}
-<script type="module" src="/static/js/workspace_state_seed.js" nomodule></script>
 <script type="application/json" id="workspace-state" data-uid="{{ current_user.uid }}">{{ state|tojson }}</script>
 <dialog id="reminders-dialog" class="modal modal-md">
   <div class="modal-header">
