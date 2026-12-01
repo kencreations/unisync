@@ -1,0 +1,56 @@
+<aside class="sidebar" id="app-sidebar" aria-label="Main navigation">
+  {% include 'components/brand.html' %}
+  <div class="workspace-label">YOUR WORKSPACE</div>
+  <nav>
+    {% for key,label in nav %}
+      {% if key=='schedule' %}<div class="sidebar-group">ACADEMICS</div>
+      {% elif key=='finances' %}<div class="sidebar-group">PERSONAL</div>
+      {% elif key=='ai' %}<div class="sidebar-group">INTELLIGENCE</div>{% endif %}
+      <a class="{{ 'active' if module==key }}" href="{{ '/app' if key=='overview' else '/app/'+key }}">
+        <span>{{ {'overview':'▦','schedule':'▤','tasks':'☑','finances':'◷','grades':'▥','planner':'◈','ai':'✧','analytics':'↗','settings':'⚙','commute':'⇢'}[key] }}</span>
+        {{ label }}
+      </a>
+    {% endfor %}
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="sidebar-note">✧<b>A little progress, every day.</b><p>You don't have to do it all at once.</p></div>
+    <button class="logout text-button">↪ &nbsp; Log out</button>
+  </div>
+</aside>
+<div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+<!-- Mobile-first Bottom Navigation Bar -->
+<nav class="mobile-bottom-nav" aria-label="Primary mobile navigation">
+  <a class="{{ 'active' if module=='overview' }}" href="/app">
+    <span class="mbn-icon">▦</span><span class="mbn-label">Overview</span>
+  </a>
+  <a class="{{ 'active' if module=='schedule' }}" href="/app/schedule">
+    <span class="mbn-icon">▤</span><span class="mbn-label">Schedule</span>
+  </a>
+  <a class="{{ 'active' if module=='tasks' }}" href="/app/tasks">
+    <span class="mbn-icon">☑</span><span class="mbn-label">Tasks</span>
+  </a>
+  <a class="{{ 'active' if module=='finances' }}" href="/app/finances">
+    <span class="mbn-icon">◷</span><span class="mbn-label">Finances</span>
+  </a>
+  <button type="button" class="mbn-more-btn {{ 'active' if module in ['grades','planner','ai','analytics','settings'] }}" id="mobile-more-toggle" aria-label="More modules" aria-expanded="false" aria-controls="mobile-more-sheet">
+    <span class="mbn-icon">•••</span><span class="mbn-label">More</span>
+  </button>
+</nav>
+
+<!-- Mobile More Bottom Sheet -->
+<div class="mobile-more-sheet" id="mobile-more-sheet" role="dialog" aria-label="More modules" hidden>
+  <div class="sheet-handle" aria-hidden="true"></div>
+  <div class="sheet-header">
+    <strong>More Modules</strong>
+    <button type="button" class="modal-close-btn" id="mobile-more-close" aria-label="Close">×</button>
+  </div>
+  <div class="sheet-grid">
+    <a class="sheet-item {{ 'active' if module=='grades' }}" href="/app/grades"><span>▥</span><b>Grades</b></a>
+    <a class="sheet-item {{ 'active' if module=='planner' }}" href="/app/planner"><span>◈</span><b>Study Planner</b></a>
+    <a class="sheet-item {{ 'active' if module=='ai' }}" href="/app/ai"><span>✧</span><b>UniSync AI</b></a>
+    <a class="sheet-item {{ 'active' if module=='analytics' }}" href="/app/analytics"><span>↗</span><b>Analytics</b></a>
+    <a class="sheet-item {{ 'active' if module=='settings' }}" href="/app/settings"><span>⚙</span><b>Settings</b></a>
+    <button type="button" class="sheet-item logout"><span>↪</span><b>Log out</b></button>
+  </div>
+</div>

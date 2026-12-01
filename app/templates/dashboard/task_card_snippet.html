@@ -1,0 +1,23 @@
+{% set rank = task.ranking if task.ranking else {'score':50,'explanation':'Standard priority','blocked':false} %}
+<div class="kanban-card" data-task-id="{{ task.id }}" style="border-left: 3px solid {{ state.taskCategories.get(task.categoryId, {}).get('color', '#6654a4') }};">
+  <div class="kanban-card-top">
+    <span class="cat-pill" style="font-size:10px;background:#f0edf5;padding:2px 6px;border-radius:4px;">
+      {{ state.taskCategories.get(task.categoryId, {}).get('name', 'Personal') }}
+    </span>
+    <span class="priority-badge" style="font-size:10px;font-weight:600;color:{{ '#e05353' if rank.score > 75 else '#e5a13c' if rank.score > 40 else '#518471' }};">
+      P: {{ rank.score }}
+    </span>
+  </div>
+  <div class="kanban-card-title" style="font-weight:600;margin:6px 0;font-size:13px;">
+    {{ task.title }}
+  </div>
+  {% if task.subjectId and state.subjects.get(task.subjectId) %}
+    <small class="muted" style="display:block;margin-bottom:6px;">
+      ▤ {{ state.subjects[task.subjectId].subjectCode or state.subjects[task.subjectId].subjectName }}
+    </small>
+  {% endif %}
+  <div class="kanban-card-footer" style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);margin-top:8px;">
+    <span>◷ {{ task.dueDate or 'No due date' }}</span>
+    <button class="text-button edit-task-trigger" data-task-id="{{ task.id }}" style="padding:2px 4px;">Edit ↗</button>
+  </div>
+</div>

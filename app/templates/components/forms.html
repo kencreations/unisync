@@ -1,0 +1,14 @@
+{% macro input(name,label,type='text',value='',required=true) -%}
+<label>{{ label }}<input name="{{ name }}" type="{{ type }}" value="{{ value }}" {% if required %}required{% endif %} {% if type=='number' %}step="0.01"{% elif type=='text' %}maxlength="160"{% endif %}></label>
+{%- endmacro %}
+{% macro subjects(items,name='subjectId',required=false) -%}
+<label>Subject<select name="{{ name }}" {% if required %}required{% endif %}><option value="">{{ 'Choose subject' if required else 'No subject / create new' }}</option>{% for item in items %}<option value="{{ item.id }}">{{ item.subjectCode }} {{ item.subjectName }}</option>{% endfor %}</select></label>
+{%- endmacro %}
+{% macro select(name,label,options,required=true) -%}
+<label>{{ label }}<select name="{{ name }}" {% if required %}required{% endif %}>{% for value,label in options %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+{%- endmacro %}
+{% macro dialog(id,title,action) -%}
+<dialog id="{{ id }}" class="modal modal-lg" aria-labelledby="{{ id }}-title"><form class="v2-form" data-action="{{ action }}"><header class="modal-header"><h3 id="{{ id }}-title">{{ title }}</h3><button type="button" class="text-button" data-close aria-label="Close">×</button></header><div class="modal-body"><input name="id" type="hidden">{{ caller() }}<p class="form-status" role="status"></p></div><footer class="modal-footer"><button type="button" class="button outline" data-close>Cancel</button><button class="button" type="submit">Save</button></footer></form></dialog>
+{%- endmacro %}
+{% macro archive(kind,id) -%}<button type="button" class="text-button" data-archive="{{ kind }}" data-id="{{ id }}">Archive</button>{%- endmacro %}
+{% macro edit(kind,id,dialog) -%}<button type="button" class="text-button" data-edit="{{ kind }}" data-id="{{ id }}" data-dialog="{{ dialog }}">Edit</button>{%- endmacro %}

@@ -1,0 +1,12 @@
+import {readFileSync} from 'node:fs';
+import {before,after,test} from 'node:test';
+import {initializeTestEnvironment,assertFails,assertSucceeds} from '@firebase/rules-unit-testing';
+import {doc,setDoc,getDoc,collection,getDocs,deleteDoc} from 'firebase/firestore';
+let env;
+before(async()=>{env=await initializeTestEnvironment({projectId:'demo-unisync',firestore:{host:'127.0.0.1',port:8080,rules:readFileSync(new URL('./firestore.rules',import.meta.url),'utf8')}});await env.withSecurityRulesDisabled(async context=>{const db=context.firestore();await setDoc(doc(db,'users/alice'),{name:'Alice'});await setDoc(doc(db,'users/alice/tasks/one'),{title:'Private task'});});});
+after(async()=>{await env?.cleanup();});
+test('owner reads own profile and tasks',async()=>{const db=env.authenticatedContext('alice').firestore();await assertSucceeds(getDoc(doc(db,'users/alice')));await assertSucceeds(getDocs(collection(db,'users/alice/tasks')));});
+test('another account cannot read or enumerate records',async()=>{const db=env.authenticatedContext('bob').firestore();await assertFails(getDoc(doc(db,'users/alice')));await assertFails(getDocs(collection(db,'users/alice/tasks')));});
+test('anonymous access denied',async()=>{await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(),'users/alice')));});
+test('client writes cannot bypass Python validation',async()=>{const db=env.authenticatedContext('alice').firestore();await assertFails(setDoc(doc(db,'users/alice'),{onboarding_complete:true}));await assertFails(setDoc(doc(db,'users/alice/tasks/two'),{title:'Bypass'}));await assertFails(deleteDoc(doc(db,'users/alice/tasks/one')));});
+test('unknown collections denied',async()=>{await assertFails(getDoc(doc(env.authenticatedContext('alice').firestore(),'users/alice/secrets/one')));});

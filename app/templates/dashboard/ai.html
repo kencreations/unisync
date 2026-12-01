@@ -1,0 +1,109 @@
+<div class="module-workspace">
+  <!-- Assistant Header Card -->
+  <div class="card insight-card" style="margin-bottom:24px;">
+    <div class="eyebrow">✧ UNISYNC LOCAL INTELLIGENCE</div>
+    <h3 style="font-size:26px;margin:8px 0 12px;">Your Academic & Lifestyle Synthesis</h3>
+    <p style="font-size:13px;line-height:1.8;color:var(--ink);max-width:850px;">
+      UniSync AI analyzes your class timetable, approaching assignment deadlines, commute routes, and financial runway using deterministic Python algorithms. Insights are calculated locally on your machine—your data is never sent to third-party language model APIs.
+    </p>
+  </div>
+
+  <!-- Synthesis Insights Grid -->
+  <div class="dashboard-grid">
+    <!-- Schedule & Commute Intelligence -->
+    <div class="card">
+      <div class="card-heading">
+        <h3>Academic & Commute Readiness</h3>
+        <span class="pill mint">Live calculations</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="insight-block" style="padding:14px;background:#f9f8fc;border-radius:8px;border-left:4px solid var(--ink);">
+          <b>Timetable Status:</b>
+          <p style="font-size:12px;margin:4px 0 0;" class="muted">
+            You have {{ data.classSessions|length }} class sessions across {{ data.subjects|length }} subjects.
+            {% if plan and plan.conflicts > 0 %}
+              <span style="color:#c93b3b;font-weight:600;">⚠ You currently have {{ plan.conflicts }} overlapping class schedule conflict{{ 's' if plan.conflicts > 1 }}.</span>
+            {% else %}
+              <span style="color:#318573;font-weight:600;">✓ Your schedule is clean with zero overlaps.</span>
+            {% endif %}
+          </p>
+        </div>
+
+        <div class="insight-block" style="padding:14px;background:#f9f8fc;border-radius:8px;border-left:4px solid #597fb0;">
+          <b>Commute Advice:</b>
+          <p style="font-size:12px;margin:4px 0 0;" class="muted">
+            {% if commutes %}
+              Next trip is for <b>{{ commutes[0].subjectName }}</b> on {{ commutes[0].date }}.
+              Leave by <b>{{ commutes[0].departure|ampm(profile.get('time_format')=='24h') }}</b> ({{ commutes[0].minutes }}m transit + {{ commutes[0].buffer or 15 }}m arrival buffer).
+            {% else %}
+              No upcoming commute departures calculated. Add saved locations and transit routes in Commute Planner.
+            {% endif %}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Financial Runway & Budget Intelligence -->
+    <div class="card">
+      <div class="card-heading">
+        <h3>Financial Runway & Budget Health</h3>
+        <span class="pill">Centavo-accurate</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="insight-block" style="padding:14px;background:#f9f8fc;border-radius:8px;border-left:4px solid #318573;">
+          <b>Available Balance & Spending:</b>
+          <p style="font-size:12px;margin:4px 0 0;" class="muted">
+            Total liquid funds: <b>₱{{ '%.2f'|format((finance.totalCents or 0) / 100.0) }}</b> across {{ data.accounts|length }} accounts.
+            Daily average burn rate is <b>₱{{ '%.2f'|format((finance.averageDailyCents or 0) / 100.0) }}/day</b> this month.
+            {% if finance.runwayDays %}
+              Estimated runway: <b>{{ finance.runwayDays }} days</b>.
+            {% endif %}
+          </p>
+        </div>
+
+        <div class="insight-block" style="padding:14px;background:#f9f8fc;border-radius:8px;border-left:4px solid #b77838;">
+          <b>Coursework & Project Costs:</b>
+          <p style="font-size:12px;margin:4px 0 0;" class="muted">
+            Active projects and coursework have an estimated cost of <b>₱{{ '%.2f'|format((project_costs or 0) / 100.0) }}</b>.
+            {% if plan and plan.cost_alert %}
+              <span style="color:#c93b3b;font-weight:600;">⚠ These costs exceed your remaining monthly allowance! Consider deferring non-essential purchases.</span>
+            {% else %}
+              <span style="color:#318573;font-weight:600;">✓ Coursework expenses fit within your available funds.</span>
+            {% endif %}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Priority Task Intelligence -->
+  <div class="card" style="margin-top:24px;">
+    <div class="card-heading">
+      <h3>Priority Action Items (Ranked by Urgency & Workload)</h3>
+      <a href="/app/tasks">Open Tasks ↗</a>
+    </div>
+    <div class="action-items-list" style="display:flex;flex-direction:column;gap:10px;">
+      {% set urgent_tasks = active_tasks|selectattr('ranking', 'defined')|sort(attribute='ranking.score', reverse=true) %}
+      {% for task in urgent_tasks[:5] %}
+        <div class="action-row" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#f9f8fc;border:1px solid var(--line);border-radius:8px;">
+          <div>
+            <b>{{ task.title }}</b>
+            <small class="muted" style="display:block;">
+              {{ task.categoryName }}
+              {% if task.subjectName and task.subjectName != 'No subject' %} · {{ task.subjectName }}{% endif %}
+              · Due {{ task.dueDate }}
+            </small>
+          </div>
+          <div style="text-align:right;">
+            <span class="pill" style="font-weight:600;color:{{ '#e05353' if task.ranking.score > 75 else '#e5a13c' if task.ranking.score > 40 else '#518471' }};">
+              Priority: {{ task.ranking.score }}/100
+            </span>
+            <small class="muted" style="display:block;margin-top:2px;">{{ task.ranking.explanation }}</small>
+          </div>
+        </div>
+      {% else %}
+        <p class="muted">No active tasks needing urgent attention. You are completely caught up!</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>

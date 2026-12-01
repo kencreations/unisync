@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+{% block body %}
+<header class="container onboarding-header">{% include 'components/brand.html' %}<button class="logout text-button">Log out</button></header>
+<main class="onboarding" style="max-width:760px">
+<main class="onboarding" style="max-width:{{ '1080px' if step==5 else '760px' }};transition:max-width 0.2s;">
+<div class="eyebrow">LET'S MAKE THIS YOURS · STEP {{ step }} OF 5</div>
+<div class="progress"><span style="width:{{ step/5*100 }}%"></span></div>
+<h2>{{ ['What should we call you?','Your academic home.',"Let's organize your classes.",'A budget that fits your life.','Review your setup.'][step-1] }}</h2>
+<p>Your progress saves after each completed step. Log out and return whenever you need.</p>
+{% if errors %}<div class="notice" role="alert">{% for field,message in errors.items() %}<p><strong>{{ field|replace('_',' ')|title }}:</strong> {{ message }}</p>{% endfor %}</div>{% endif %}
+<form method="post" id="onboarding-form"><input type="hidden" name="csrf" value="{{ csrf_token }}"><input type="hidden" name="step" value="{{ step }}">
+{% if step==1 %}
+<div class="form-row"><label>First name<input name="first_name" value="{{ values.get('first_name','') }}" required maxlength="160" autocomplete="given-name"></label><label>Last name<input name="last_name" value="{{ values.get('last_name','') }}" required maxlength="160" autocomplete="family-name"></label></div>
+<label>Email address<input type="email" name="email" value="{{ values.get('email','') }}" required maxlength="160" autocomplete="email" {% if profile.get('email') %}readonly{% endif %}></label>
+{% elif step==2 %}
+<label>School or university<input id="school-search" name="school" value="{{ values.get('school','') }}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="school-results" aria-expanded="false" required placeholder="Search official institutions"></label>
+<input type="hidden" name="school_id" id="school-id" value="{{ values.get('school_id','') }}">
+<div id="school-results" role="listbox"></div><p id="directory-status" role="status"></p>
+<label>Campus<select required id="campus" name="campus_id"><option value="">Select a school first</option>{% for campus in campuses %}<option value="{{ campus.id }}" {% if values.get('campus_id')==campus.id %}selected{% endif %}>{{ campus.official_name }}</option>{% endfor %}</select></label>
+<button type="button" class="text-button" id="directory-correction">School or campus not listed?</button>
+<label>Degree program<input name="degree_program" required maxlength="160" value="{{ values.get('degree_program','') }}" placeholder="Official degree name on your enrollment record"></label>
+<label>Year level<select required name="year_level"><option value="">Select year</option>{% for label in ['1st Year','2nd Year','3rd Year','4th Year','5th Year'] %}<option value="{{ loop.index }}" {% if values.get('year_level')|string==loop.index|string %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+{% elif step==3 %}
+<p>Upload your official class schedule, enrollment form or timetable matrix. Review and correct extracted subjects and meetings before saving.</p>
+
+{% if profile.get('schedule_confirmed') %}
+<div class="notice confirmed-schedule-card" style="margin-bottom:20px;border-left:4px solid #318573;">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+      <h3 style="margin:0 0 4px;color:#231651;">✓ Official Schedule Confirmed</h3>
+      <p style="margin:0;font-size:14px;color:#555;">{{ subjects|length }} course subjects · {{ meetings|length }} weekly meetings scheduled</p>
+    </div>
+    <button type="button" id="resume-review" class="button outline small">Review / Edit schedule</button>
+  </div>
+</div>
+{% endif %}
+
+<div id="drop-zone" class="notice drop-zone-card" style="cursor:pointer;">
+  <div style="font-size:32px;margin-bottom:8px;">📄</div>
+  <label style="cursor:pointer;display:block;">
+    <strong style="display:block;font-size:16px;color:#231651;margin-bottom:4px;">Drag and drop your schedule here, or click to browse</strong>
+    <span style="font-size:13px;color:#666;">PDF, PNG, JPG, or JPEG up to 10 MB</span>
+    <input id="schedule-file" type="file" accept=".pdf,.png,.jpg,.jpeg" aria-label="Schedule document">
+  </label>
+</div>
+
+<div id="file-summary-card" class="notice" style="display:none;margin-top:14px;background:#fbfafc;">
+  <div style="display:flex;align-items:center;justify-content:space-between;">
+    <span id="file-summary" style="font-weight:600;color:#231651;font-size:14px;"></span>
+    <button type="button" id="remove-file" class="text-button" style="color:#b44646;font-size:13px;">Remove file</button>
+  </div>
+  <img id="file-preview" alt="Selected schedule preview" hidden style="max-width:100%;max-height:160px;margin-top:10px;border-radius:8px;object-fit:contain;">
+</div>
+
+<div style="margin-top:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+  <button type="button" id="upload-schedule" class="button" disabled>Upload & extract ↗</button>
+  {% if not profile.get('schedule_confirmed') %}
+  <button type="button" id="resume-review" class="text-button" style="display:none;">Open saved review</button>
+  {% endif %}
+</div>
+<p id="upload-status" role="status" style="margin-top:10px;"></p>
+
+{% elif step==4 %}
+<label>Allowance frequency<select required name="allowance_frequency" id="allowance-frequency"><option value="">Select frequency</option>{% for frequency in ['Daily','Weekly','Monthly','No regular allowance'] %}<option {% if values.get('allowance_frequency')==frequency %}selected{% endif %}>{{ frequency }}</option>{% endfor %}</select></label>
+<label>Allowance amount (PHP)<input name="allowance_amount" id="allowance-amount" type="number" min="0" step="0.01" required value="{{ values.get('allowance_amount', '%.2f'|format(profile.get('allowance_cents',0)/100)) }}"></label>
+<p>This is a planning preference. It does not add income transactions or reset your balance.</p>
+{% else %}
+<section class="notice" style="background:#f9f8fc;border:1px solid #ede8f5;border-radius:12px;padding:16px 20px;margin-bottom:24px;">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+      <h3 style="margin:0 0 4px;color:#231651;font-size:18px;font-weight:700;">{{ profile.first_name }} {{ profile.last_name }}</h3>
+      <p style="margin:0;font-size:13px;color:#6b647b;">{{ profile.email }}</p>
+      <p style="margin:4px 0 0;font-size:13.5px;color:#231651;font-weight:600;">{{ profile.school }} · {{ profile.campus }}</p>
+      <p style="margin:2px 0 0;font-size:13px;color:#555;">{{ profile.degree_program }} · Year {{ profile.year_level }}</p>
+    </div>
+    <div style="text-align:right;">
+      <span class="pill mint" style="font-size:12px;font-weight:700;">{{ profile.allowance_cents|peso }}</span>
+      <p style="margin:4px 0 0;font-size:12px;color:#6b647b;">{{ profile.allowance_frequency }}</p>
+    </div>
+  </div>
+</section>
+
+<div class="onboarding-calendar-header">
+  <div>
+    <h3 style="margin:0;color:#231651;font-size:18px;font-weight:700;">Your confirmed weekly schedule</h3>
+    <p style="margin:2px 0 0;font-size:13px;color:#6b647b;">{{ calendar.total_sessions }} weekly classes across {{ calendar.active_days_count }} days</p>
+  </div>
+  <div class="segmented-control" role="group" aria-label="Schedule views">
+    <button type="button" class="seg-btn active" id="btn-show-cal">Calendar view</button>
+    <button type="button" class="seg-btn" id="btn-show-list">List view</button>
+  </div>
+</div>
+
+<div id="step5-calendar-view">
+  {% include 'components/weekly_calendar.html' %}
+</div>
+
+<div id="step5-list-view" style="display:none;">
+  <div class="onboarding-list-view">
+    {% for meeting in meetings if not meeting.get('archivedAt') %}
+      {% set subject=subjects|selectattr('id','equalto',meeting.subjectId)|first %}
+      <div class="onboarding-list-card">
+        <div>
+          <strong style="color:#231651;font-size:14px;">{{ subject.subjectCode if subject and subject.subjectCode else (subject.subjectName if subject else 'Class') }}</strong>
+          {% if subject and subject.subjectName and subject.subjectCode %}
+            <span style="font-size:12.5px;color:#6b647b;margin-left:8px;">{{ subject.subjectName }}</span>
+          {% endif %}
+          <div style="font-size:12px;color:#666;margin-top:2px;">
+            {{ meeting.sessionType or 'Lecture' }}{% if meeting.room %} · Rm {{ meeting.room }}{% endif %}
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <span class="pill" style="font-size:11px;font-weight:600;">{{ meeting.dayOfWeek }}</span>
+          <div style="font-size:12px;font-weight:600;color:#231651;margin-top:2px;">
+            {{ meeting.startTime|time12 }} – {{ meeting.endTime|time12 }}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;font-size:13px;">
+  {% for n,label in [(1,'Personal'),(2,'Academic'),(3,'Schedule'),(4,'Financial')] %}
+    <a href="/onboarding?step={{ n }}" class="text-button" style="text-decoration:underline;">Edit {{ label }}</a>
+  {% endfor %}
+</div>
+{% endif %}
+<div class="form-row" style="align-items:center;margin-top:28px;">
+  {% if step>1 %}<a class="button outline" href="/onboarding?step={{ step-1 }}" style="height:44px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;">Back</a>{% endif %}
+  {% if step!=3 or profile.get('schedule_confirmed') %}
+  <button class="button full" id="continue" style="height:44px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;">{{ 'Complete setup' if step==5 else 'Save & continue' }} ↗</button>
+  {% endif %}
+</div>
+<p id="save-status" role="status"></p>
+</form>
+</main>
+
+{% if step == 3 %}
+<!-- Redesigned Schedule Review Modal -->
+<dialog id="schedule-review" class="onboarding-review modal-xl" aria-labelledby="review-title">
+  <!-- Sticky Modal Header -->
+  <header class="review-modal-header">
+    <div>
+      <span id="review-status-pill" class="pill" style="margin-bottom:6px;display:inline-block;">TIMETABLE EXTRACTION</span>
+      <h2 id="review-title" style="margin:4px 0 2px;color:#231651;font-size:22px;">Review your class schedule</h2>
+      <p id="review-document" style="margin:0;font-size:12.5px;color:#666;"></p>
+      <p id="review-count" style="margin:4px 0 0;font-weight:600;color:#231651;font-size:13px;"></p>
+    </div>
+    <button type="button" class="text-button" id="close-review" style="font-size:22px;line-height:1;padding:4px 8px;color:#716b80;" aria-label="Close review">✕</button>
+  </header>
+
+  <!-- Scrollable Modal Body -->
+  <div class="review-scroll-area">
+    <div id="review-warnings" class="notice" role="alert" style="margin-bottom:16px;display:none;background:#fef3c7;border-left:4px solid #d97706;color:#92400e;"></div>
+
+    <!-- Section 1: Unique Subjects and Names -->
+    <div style="background:#f9f8fc;border:1px solid #e7e2f0;border-radius:12px;padding:14px 16px;margin-bottom:18px;">
+      <h3 style="margin:0 0 4px;font-size:14px;color:#231651;font-weight:700;">Course Subject Titles</h3>
+      <p style="margin:0 0 10px;font-size:12px;color:#666;">Enter the official course name once per code. It automatically applies to all corresponding weekly meetings.</p>
+      <div id="review-subjects" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(250px, 1fr));gap:10px;"></div>
+    </div>
+
+    <!-- Section 2: Class Meetings Table -->
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+        <div>
+          <h3 style="margin:0;font-size:14px;color:#231651;font-weight:700;">Class Meetings</h3>
+          <p style="margin:0;font-size:12px;color:#666;">Review days, times, and room locations. Highlighted rows require your attention.</p>
+        </div>
+        <button class="button outline small" type="button" id="add-class" style="height:32px;padding:6px 14px;font-size:12px;">+ Add class meeting</button>
+      </div>
+
+      <div class="review-table-wrap">
+        <table class="review-table">
+          <thead>
+            <tr>
+              <th style="width:140px;text-align:left;">Subject Code</th>
+              <th style="width:130px;text-align:left;">Day</th>
+              <th style="width:115px;text-align:left;">Start</th>
+              <th style="width:115px;text-align:left;">End</th>
+              <th style="text-align:left;">Room</th>
+              <th style="width:100px;text-align:left;">Details</th>
+              <th style="width:50px;text-align:center;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="review-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Modal Footer -->
+  <footer class="review-modal-footer">
+    <p id="review-status" role="status" style="margin:0;font-size:13px;color:#231651;font-weight:500;"></p>
+    <div style="display:flex;align-items:center;gap:12px;margin-left:auto;">
+      <button class="button outline small" type="button" id="reupload" style="height:40px;padding:0 18px;">Re-upload document</button>
+      <button class="button primary small" type="button" id="confirm-schedule" style="height:40px;padding:0 22px;font-weight:600;">Confirm & save schedule ↗</button>
+    </div>
+  </footer>
+</dialog>
+{% endif %}
+
+<style>
+dialog.onboarding-review:not([open]){display:none !important;}
+dialog.onboarding-review[open]{width:min(1120px,96vw) !important;height:min(780px,88vh) !important;max-height:88vh !important;display:flex !important;flex-direction:column !important;border:0 !important;border-radius:18px !important;padding:0 !important;box-shadow:0 25px 70px rgba(35,22,81,0.3) !important;overflow:hidden !important;box-sizing:border-box;background:#ffffff;position:fixed !important;inset:0 !important;margin:auto !important;z-index:1000;}
+.onboarding-review::backdrop{background:#231651bb;backdrop-filter:blur(5px);}
+.review-modal-header{flex-shrink:0;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 24px 14px;border-bottom:1px solid #e5e0ef;background:#fff;}
+.review-scroll-area{flex:1 1 auto;overflow-y:auto;min-height:0;padding:16px 24px;}
+.review-modal-footer{flex-shrink:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 24px;border-top:1px solid #e5e0ef;background:#fdfcfe;flex-wrap:wrap;}
+.review-table-wrap{overflow-x:auto;border:1px solid #e2dded;border-radius:10px;background:#fff;}
+.review-table{width:100%;border-collapse:collapse;font-size:13px;}
+.review-table tr.review-row{display:table-row !important;}
+.review-table thead th{position:sticky;top:0;z-index:5;background:#f3f1f7;color:#231651;font-weight:600;padding:10px 10px;border-bottom:2px solid #ddd7e8;white-space:nowrap;}
+.review-row td{padding:6px 8px;border-bottom:1px solid #f0ecf5;vertical-align:middle;}
+.review-row input,.review-row select{height:34px !important;padding:4px 8px !important;border-radius:6px !important;border:1px solid #d5d0e3 !important;font-size:12.5px !important;width:100% !important;box-sizing:border-box !important;background:#ffffff !important;}
+.review-row input:focus,.review-row select:focus{border-color:#231651 !important;outline:2px solid #23165120 !important;}
+.review-row.unresolved-row{background:#fff8ee !important;}
+.review-row.unresolved-row td:first-child{border-left:4px solid #d97706;}
+.drop-zone-card{border:2px dashed #b7a9ce;border-radius:14px;padding:28px 20px;text-align:center;background:#faf8fc;transition:border-color 0.2s, background 0.2s;}
+.drop-zone-card.drag{border-color:#231651;background:#ede7f6;}
+#school-results button{display:block;width:100%;text-align:left;padding:12px;border:0;background:#f1f8f5;}
+#school-results button:focus{outline:2px solid #231651;}
+@media(max-width:700px){.review-modal-header{padding:14px 16px;}.review-scroll-area{padding:12px 14px;}.review-modal-footer{padding:12px 16px;}}
+</style>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/onboarding.js"></script>{% endblock %}

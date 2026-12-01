@@ -1,0 +1,105 @@
+[
+  {
+    "school_id": "ched-04071",
+    "source_reference": "https://healthservices.batstateu.edu.ph/campuses/",
+    "retrieved_at": "2026-11-24",
+    "aliases": [
+      "BatStateU",
+      "BatSU",
+      "BSU Batangas",
+      "Batangas State University-Alangilan",
+      "Batangas State University - Alangilan",
+      "Batangas State University Alangilan",
+      "Batangas State University-Pablo Borbon",
+      "Batangas State University-Lipa",
+      "Batangas State University-Malvar",
+      "Batangas State University-Nasugbu",
+      "Batangas State University-Balayan",
+      "Batangas State University-Lemery",
+      "Batangas State University-Rosario",
+      "Batangas State University-San Juan",
+      "Batangas State University-Lobo",
+      "Batangas State University-Mabini"
+    ],
+    "branch_school_ids": [
+      "ched-04363",
+      "ched-name-b6139ec4b90311ae",
+      "ched-04309",
+      "ched-name-f38de64ee952e958",
+      "ched-name-0abfa27120e80d49",
+      "ched-04517",
+      "ched-04151",
+      "ched-04004",
+      "ched-name-f76136c7fae7826b",
+      "ched-name-34b795b10a37f264"
+    ],
+    "campuses": [
+      {
+        "id": "batstateu-alangilan",
+        "name": "Alangilan Campus",
+        "province": "Batangas",
+        "city": "Batangas City"
+      },
+      {
+        "id": "batstateu-pablo-borbon",
+        "name": "Pablo Borbon Campus",
+        "province": "Batangas",
+        "city": "Batangas City"
+      },
+      {
+        "id": "batstateu-lipa",
+        "name": "Lipa Campus",
+        "province": "Batangas",
+        "city": "Lipa City"
+      },
+      {
+        "id": "batstateu-malvar",
+        "name": "Malvar Campus",
+        "province": "Batangas",
+        "city": "Malvar"
+      },
+      {
+        "id": "batstateu-nasugbu",
+        "name": "Nasugbu Campus",
+        "province": "Batangas",
+        "city": "Nasugbu"
+      },
+      {
+        "id": "batstateu-balayan",
+        "name": "Balayan Campus",
+        "province": "Batangas",
+        "city": "Balayan"
+      },
+      {
+        "id": "batstateu-lemery",
+        "name": "Lemery Campus",
+        "province": "Batangas",
+        "city": "Lemery"
+      },
+      {
+        "id": "batstateu-rosario",
+        "name": "Rosario Campus",
+        "province": "Batangas",
+        "city": "Rosario"
+      },
+      {
+        "id": "batstateu-san-juan",
+        "name": "San Juan Campus",
+        "province": "Batangas",
+        "city": "San Juan"
+      },
+      {
+        "id": "batstateu-lobo",
+        "name": "Lobo Campus",
+        "province": "Batangas",
+        "city": "Lobo"
+      },
+      {
+        "id": "batstateu-mabini",
+        "name": "Mabini Campus",
+        "province": "Batangas",
+        "city": "Mabini"
+      }
+    ]
+  }
+]

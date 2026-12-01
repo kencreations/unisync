@@ -1,0 +1,16 @@
+.venv/
+instance/
+tests/
+docs/
+firebase/
+node_modules/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.sqlite
+*.sqlite3
+*.db
+.env
+.env.*
+.v2_*.py
+*-debug.log

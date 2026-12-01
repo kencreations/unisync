@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block body %}
+<div class="app-layout">
+  {% include 'components/sidebar.html' %}
+
+  <main class="workspace">
+    <!-- Topbar -->
+    <header class="topbar">
+      <button class="sidebar-toggle text-button" aria-label="Toggle sidebar">☰</button>
+      <span class="topbar-title">
+        <span class="topbar-ws-crumb">My workspace <span class="muted">/</span> </span>
+        <strong class="topbar-module">{{ dict(nav).get(module, 'Overview') }}</strong>
+      </span>
+      <div class="topbar-actions">
+        <div class="sync-status-wrap">
+          <button type="button" id="sync-status" class="sync-badge is-online" aria-expanded="false" aria-controls="sync-popover">● Connected to workspace</button>
+          <div id="sync-popover" class="sync-popover" role="dialog" aria-label="Workspace connection and synchronization" hidden>
+            <div class="sync-popover-head">
+              <strong id="sp-conn-state">Connected to workspace</strong>
+              <span class="pill" id="sp-backend-badge">Backend online</span>
+            </div>
+            <div class="sync-popover-meta">
+              <div><span>Backend</span><strong id="sp-backend-state">Available</strong></div>
+              <div><span>Last sync</span><strong id="sp-last-sync">Just now</strong></div>
+              <div><span>Pending changes</span><strong id="sp-pending-count">0</strong></div>
+            </div>
+            <div id="sp-conflict-box" class="sync-popover-alert" hidden></div>
+            <p id="sp-offline-notice" class="sync-popover-note" hidden>
+              Offline mode: tasks &amp; events remain editable and will sync on reconnect. Financial editing requires connectivity.
+            </p>
+            <p id="offline-status" role="status" class="sync-popover-status">Use a private device for offline snapshots.</p>
+            <div class="sync-popover-actions">
+              <button type="button" id="sync-now" class="button small" hidden>Retry synchronization</button>
+              <button type="button" id="enable-offline" class="button outline small">Save offline snapshot</button>
+              <a href="/static/offline-workspace.html" class="button outline small">Open Offline Workspace</a>
+            </div>
+          </div>
+        </div>
+        <button class="text-button" id="notifications" aria-label="Notifications">♧</button>
+        <span class="avatar">{{ profile.get('name','S')[:1]|upper }}</span>
+      </div>
+    </header>
+
+    <!-- Workspace Body -->
+    <div class="workspace-body">
+      <!-- Page Heading -->
+      <div class="page-heading {{ 'is-overview-heading' if module == 'overview' else 'is-module-heading' }}">
+        <div class="page-heading-copy">
+          <div class="eyebrow">{{ today.strftime('%A, %B %d, %Y') }}</div>
+          <h2>{{ 'Hello, ' + profile.get('name','student') + '.' if module == 'overview' else dict(nav).get(module, 'Workspace') }}</h2>
+          <p class="page-heading-desc">
+            {% if module == 'overview' %}
+              Your daily focus at a glance.
+            {% elif module == 'schedule' %}
+              Weekly timetable, room assignments, and smart portal schedule import.
+            {% elif module == 'tasks' %}
+              Coursework, assignments, personal to-dos, and project milestones.
+            {% elif module == 'finances' %}
+              Multi-account tracking, allowance burn rate, budgets, and loans.
+            {% elif module == 'grades' %}
+              Weighted academic assessments, component scores, and target calculations.
+            {% elif module == 'planner' %}
+              Intelligent study session allocation around your fixed class schedule.
+            {% elif module == 'ai' %}
+              Local, private insights synthesizing your academic and financial life.
+            {% elif module == 'analytics' %}
+              Productivity breakdown, completion statistics, and data export.
+            {% elif module == 'settings' %}
+              Student profile, allowance rules, and trusted-device persistence.
+            {% endif %}
+          </p>
+        </div>
+
+        <!-- Page Specific Top Action -->
+        <div class="page-heading-actions">
+          {% if module == 'schedule' %}
+            <button class="button small" data-open="class-modal" id="btn-add-class">+ Add Class</button>
+          {% elif module == 'tasks' %}
+            <button class="button small" data-open="task-modal" id="btn-create-task">+ New Task</button>
+          {% elif module == 'grades' %}
+            <button class="button small outline" data-open="target-calculator-modal" id="btn-open-target">Target Calculator</button>
+            <button class="button small" data-open="grading-templates-modal" id="btn-grading-settings">⚙ Grading Settings</button>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Specific Module Content -->
+      {% if module == 'overview' %}
+        {% include 'dashboard/overview.html' %}
+      {% elif module == 'schedule' %}
+        {% include 'dashboard/schedule.html' %}
+      {% elif module == 'tasks' %}
+        {% include 'dashboard/tasks.html' %}
+      {% elif module == 'finances' %}
+        {% include 'dashboard/finances.html' %}
+      {% elif module == 'grades' %}
+        {% include 'dashboard/grades.html' %}
+      {% elif module == 'planner' %}
+        {% include 'dashboard/planner.html' %}
+      {% elif module == 'ai' %}
+        {% include 'dashboard/ai.html' %}
+      {% elif module == 'analytics' %}
+        {% include 'dashboard/analytics.html' %}
+      {% elif module == 'settings' %}
+        {% include 'dashboard/settings.html' %}
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/js/workspace_state_seed.js" nomodule></script>
+<script type="application/json" id="workspace-state" data-uid="{{ current_user.uid }}">{{ state|tojson }}</script>
+<dialog id="reminders-dialog" class="modal modal-md">
+  <div class="modal-header">
+    <div class="modal-header-text">
+      <h3>Smart Class &amp; Commute Notifications</h3>
+      <p>Calculated from your schedule, campus, and deadlines.</p>
+    </div>
+    <button type="button" class="modal-close-btn" data-close aria-label="Close">×</button>
+  </div>
+  <div class="modal-body">
+    {% set sc_notifs = smart_commute.notifications if smart_commute else [] %}
+    {% if sc_notifs %}
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:12px;">Commute &amp; Class Alerts</strong>
+        <button type="button" class="text-button js-mark-all-read" style="font-size:11px;">Mark all read</button>
+      </div>
+      {% for n in sc_notifs|reverse %}
+        <div class="notice" style="margin:0;padding:10px 12px;{{ 'opacity:0.65;' if n.read }}">
+          <strong style="font-size:12.5px;">{{ n.title }}</strong>
+          <div style="font-size:11.5px;color:var(--muted);">{{ n.body }}</div>
+        </div>
+      {% endfor %}
+    {% endif %}
+    <strong style="font-size:12px;margin-top:6px;">Upcoming Task Deadlines &amp; Bills</strong>
+    {% for task in active_tasks|sort(attribute='dueDate') %}<p style="margin:2px 0;font-size:12.5px;">• {{ task.title }} · Due {{ task.dueDate }}</p>{% else %}<p style="margin:0;font-size:12px;" class="muted">No pending task deadlines.</p>{% endfor %}
+    {% for bill in data.bills if not bill.paid %}<p style="margin:2px 0;font-size:12.5px;">• Bill: {{ bill.name }} · Due {{ bill.dueDate }}</p>{% endfor %}
+    <small class="muted">Browser geolocation and Web Push require HTTPS in deployed environments and explicit permission.</small>
+  </div>
+</dialog>
+
+<script type="module" src="/static/js/offline.js"></script>
+<script type="module" src="/static/js/dashboard.js"></script>
+<script type="module" src="/static/js/modals.js" defer></script>
+{% endblock %}

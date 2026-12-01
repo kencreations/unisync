@@ -1,0 +1,378 @@
+{% set use_24h = profile.get('time_format') == '24h' %}
+{% set sc = smart_commute or {} %}
+{% set active_trip = sc.get('activeSession') %}
+{% set arrived_trip = sc.get('arrivedSession') %}
+{% set last_done = sc.get('lastCompletedSession') %}
+<div class="module-workspace">
+  <!-- Primary Daily Section: Compact Next Class / Smart Commute Card -->
+  {% if sc.get('prefs', {}).get('enabled', True) %}
+    <section class="card smart-commute-card" id="smart-commute">
+      {% if not sc.get('hasNextClass') %}
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <span class="pill">SMART COMMUTE</span>
+            <h3 style="margin:6px 0 2px;">No upcoming classes</h3>
+            <p class="muted" style="margin:0;font-size:12.5px;">Your schedule is clear. Add classes or check your weekly timetable.</p>
+          </div>
+          <a class="button small outline" href="/app/schedule">View Schedule ↗</a>
+        </div>
+      {% elif sc.get('isOnline') %}
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <span class="pill mint">ONLINE CLASS · NO COMMUTE NEEDED</span>
+            <h3 style="margin:6px 0 2px;">{{ sc.subjectLabel }}</h3>
+            <p class="muted" style="margin:0;font-size:12.5px;">Starts at <strong>{{ sc.startTimeLabel }}</strong> – {{ sc.endTimeLabel }} (in {{ sc.minutesUntilClass }} min) · {{ sc.room }}</p>
+          </div>
+          <a class="button small outline" href="/app/schedule">Open Schedule ↗</a>
+        </div>
+      {% elif sc.get('status') in ['arrived', 'already_at_campus_same_day'] and arrived_trip %}
+        <!-- State C: Compact Already at Campus Card (no 4 large metric boxes) -->
+        <div class="sc-header-row" style="margin-bottom:8px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <span class="pill mint" id="sc-status-pill">✓ {{ 'Arrived at Campus' if sc.status == 'arrived' else 'At campus' }}</span>
+              <span class="muted" style="font-size:11.5px;">{{ sc.campusName }}</span>
+            </div>
+            <h3 style="margin:4px 0 2px;font-size:19px;">{{ sc.subjectLabel }}</h3>
+            <p class="muted" style="margin:0;font-size:12.5px;">
+              <strong>{{ sc.startTimeLabel }}</strong> – {{ sc.endTimeLabel }}
+              {% if sc.room %} · {{ sc.room }}{% endif %}
+              · Starts in <strong>{{ sc.minutesUntilClass }} min</strong>
+            </p>
+          </div>
+        </div>
+
+        {% if sc.loggedExpense %}
+          <div class="sc-logged-expense" id="sc-logged-expense">
+            <div>
+              <strong>✓ Transportation expense logged</strong>
+              <small>PHP {{ '%.2f'|format(sc.loggedExpense.amountCents / 100) }} · {{ sc.loggedExpense.accountName }} · {{ sc.loggedExpense.timestampLabel }}</small>
+            </div>
+            <a class="button small outline" href="/app/finances#tx-{{ sc.loggedExpense.id }}">View transaction ↗</a>
+          </div>
+        {% endif %}
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">
+          {% if not sc.loggedExpense %}
+            <button type="button" class="button small outline" id="sc-open-expense-modal" data-open="commute-expense-modal" data-session-id="{{ arrived_trip.id }}">Log transportation expense</button>
+          {% endif %}
+          <details style="font-size:12px;color:var(--muted);">
+            <summary style="cursor:pointer;font-weight:600;color:var(--ink);">Trip details</summary>
+            <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+              <span>Arrived: <strong>{{ arrived_trip.actualArrivalLabel or 'Confirmed' }}</strong> ({{ arrived_trip.actualDurationMinutes or sc.travelMinutes }} min)</span>
+              <a class="text-link" href="/app/schedule">View Schedule ↗</a>
+              <button type="button" class="text-button" id="sc-undo-arrival" data-session-id="{{ arrived_trip.id }}" style="font-size:12px;">Correct arrival status</button>
+            </div>
+          </details>
+        </div>
+      {% else %}
+        <!-- Header (switches cleanly between Pre-Commute and Active Commute) -->
+        <div class="sc-header-row">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <span class="pill {{ 'mint' if active_trip else ('danger' if sc.status=='at_risk_late' else ('warning' if sc.status in ['prepare_to_leave','traffic_delay'] else 'mint')) }}" id="sc-status-pill">
+                {{ 'Commute in progress' if active_trip else sc.statusLabel }}
+              </span>
+              <span class="pill" id="sc-loc-pill">
+                Location: {{ sc.locationState|replace('_',' ')|title }}
+              </span>
+              <span class="muted" style="font-size:11px;">
+                {{ sc.campusName }} ({{ 'Verified pin' if sc.campus.verification_status in ['verified','confirmed'] else 'Pin needed' }})
+              </span>
+            </div>
+            <h3 style="margin:4px 0 2px;font-size:20px;">
+              {{ 'Active trip to ' ~ sc.campusName if active_trip else 'Next class: ' ~ sc.subjectLabel }}
+            </h3>
+            <p class="muted" style="margin:0;font-size:12.5px;">
+              {% if active_trip %}
+                <strong>{{ sc.subjectLabel }}</strong> · Class starts {{ sc.startTimeLabel }} · Departed {{ active_trip.departureLabel }}
+              {% else %}
+                <strong>{{ sc.startTimeLabel }}</strong> – {{ sc.endTimeLabel }} (in {{ sc.minutesUntilClass }} min){% if sc.room %} · {{ sc.room }}{% endif %}
+              {% endif %}
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="sc-mode-select" aria-label="Travel mode" style="width:auto;padding:7px 10px;font-size:12px;">
+              <option value="transit" {{ 'selected' if sc.travelMode=='transit' }}>Public transportation</option>
+              <option value="walking" {{ 'selected' if sc.travelMode=='walking' }}>Walking</option>
+              <option value="driving" {{ 'selected' if sc.travelMode=='driving' }}>Private car</option>
+              <option value="motorcycle" {{ 'selected' if sc.travelMode=='motorcycle' }}>Motorcycle</option>
+              <option value="bicycle" {{ 'selected' if sc.travelMode=='bicycle' }}>Bicycle</option>
+              <option value="custom" {{ 'selected' if sc.travelMode=='custom' }}>Custom commute</option>
+            </select>
+            <button type="button" class="button small outline" id="sc-enable-loc-btn">📍 Update Location</button>
+          </div>
+        </div>
+
+        <!-- Meaningful Commute Metrics (no Campus Coordinates summary card!) -->
+        <div class="sc-metrics-grid" id="sc-metrics-grid">
+          <div class="sc-metric-box accent">
+            <span id="sc-m1-label">{{ 'Estimated Arrival' if active_trip else 'Recommended Departure' }}</span>
+            <strong id="sc-m1-val">{{ sc.etaIfLeavingNowLabel if active_trip else sc.recommendedDepartureLabel }}</strong>
+            <small id="sc-m1-sub">{{ sc.arrivalStatusLabel if active_trip else 'Includes ' ~ sc.bufferMinutes ~ 'm buffer' }}</small>
+          </div>
+          <div class="sc-metric-box">
+            <span id="sc-m2-label">{{ 'Arrival Margin' if active_trip else 'ETA if Leaving Now' }}</span>
+            <strong id="sc-m2-val">{{ (sc.arrivalMarginMinutes|string ~ ' min') if active_trip else sc.etaIfLeavingNowLabel }}</strong>
+            <small id="sc-m2-sub">{{ sc.arrivalStatusLabel if not active_trip else ('Class at ' ~ sc.startTimeLabel) }}</small>
+          </div>
+          <div class="sc-metric-box">
+            <span>{{ 'Remaining Travel' if active_trip else 'Estimated Travel' }}</span>
+            <strong id="sc-travel-mins">{{ sc.travelMinutes }} min</strong>
+            <small id="sc-source-label">
+              {% if sc.providerStatus == 'live_traffic' %}Live traffic-aware
+              {% elif sc.providerStatus == 'live_route' %}Live route (no traffic)
+              {% elif sc.providerStatus == 'cached_route' %}Cached route
+              {% elif sc.providerStatus == 'public_transport_manual' %}Public transport (manual)
+              {% elif sc.providerStatus == 'not_configured' %}Manual estimate (API key unset)
+              {% else %}Manual / fallback{% endif %}
+            </small>
+          </div>
+          <div class="sc-metric-box">
+            <span>{{ 'Remaining Distance' if active_trip else 'Arrival Margin' }}</span>
+            <strong id="sc-m4-val">
+              {% if active_trip %}
+                {{ (sc.distanceKm|string ~ ' km') if sc.distanceKm is not none else 'Unavailable' }}
+              {% else %}
+                {{ sc.arrivalMarginMinutes }} min
+              {% endif %}
+            </strong>
+            <small id="sc-m4-sub">
+              {% if sc.trafficDelayMinutes %}Traffic delay: +{{ sc.trafficDelayMinutes }} min
+              {% elif sc.origin and sc.origin.accuracy %}GPS ±{{ sc.origin.accuracy|round|int }}m
+              {% else %}{{ sc.travelModeLabel }}{% endif %}
+            </small>
+          </div>
+        </div>
+
+        <p id="sc-feedback" class="muted" style="margin:8px 0 0;font-size:11.5px;">
+          {% if sc.providerStatus == 'not_configured' %}
+            Live traffic routing requires GOOGLE_MAPS_API_KEY on the server; using your {{ sc.travelMinutes }}-minute configured estimate.
+          {% endif %}
+        </p>
+
+        <!-- Expandable Route Map (only shown during active commute, collapsed by default) -->
+        {% if active_trip %}
+          <details id="sc-route-map-details" style="margin-top:12px;border:1px solid #e6e1f0;border-radius:10px;padding:10px 14px;background:#faf9fc;">
+            <summary style="font-size:12.5px;font-weight:600;color:var(--ink);">Expandable Route &amp; Map Overview</summary>
+            <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;font-size:12px;">
+              <div><strong>Destination:</strong> {{ sc.campus.formatted_address or sc.campusName }}</div>
+              <div><strong>Origin:</strong> {{ (sc.origin.latitude|string ~ ', ' ~ sc.origin.longitude|string) if sc.origin else 'Waiting for valid GPS or saved home location' }}</div>
+              <div><strong>Last route update:</strong> {{ sc.routeUpdatedAt[:19]|replace('T',' ') if sc.routeUpdatedAt else 'Manual estimate' }}</div>
+              {% if not sc.polyline %}
+                <p class="muted" style="margin:0;">Embedded route geometry is unavailable without a live routing provider response. Use Google Maps below for turn-by-turn navigation.</p>
+              {% endif %}
+              {% if sc.campus.latitude %}
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <a class="button small outline" target="_blank" rel="noopener noreferrer"
+                     href="https://www.google.com/maps/dir/?api=1&destination={{ sc.campus.latitude }},{{ sc.campus.longitude }}&travelmode={{ 'walking' if sc.travelMode=='walking' else ('bicycling' if sc.travelMode=='bicycle' else ('transit' if sc.travelMode=='transit' else 'driving')) }}">
+                    Open Directions in Google Maps ↗
+                  </a>
+                </div>
+              {% endif %}
+            </div>
+          </details>
+        {% endif %}
+
+        <!-- Action Row -->
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;" id="sc-actions-row">
+          {% if active_trip %}
+            <button type="button" class="button small" id="sc-ive-arrived" data-session-id="{{ active_trip.id }}">✓ I've arrived</button>
+            <button type="button" class="button small outline" id="sc-end-commute" data-session-id="{{ active_trip.id }}" style="color:#991b1b;">End commute</button>
+          {% else %}
+            <button type="button" class="button small" id="sc-start-trip" data-occ="{{ sc.occurrenceKey }}">I'm on my way</button>
+          {% endif %}
+          <button type="button" class="button small outline" data-open="route-detail-modal">View Route &amp; Directions</button>
+          {% if sc.atCampus %}
+            <button type="button" class="button small outline" id="sc-not-at-campus">Not at campus?</button>
+          {% endif %}
+          {% if last_done and not active_trip %}
+            {% if sc.loggedExpense %}
+              <a class="button small outline" href="/app/finances#tx-{{ sc.loggedExpense.id }}">✓ Expense logged (PHP {{ '%.2f'|format(sc.loggedExpense.amountCents / 100) }}) ↗</a>
+            {% else %}
+              <button type="button" class="button small outline" data-open="commute-expense-modal" data-session-id="{{ last_done.id }}">Log transportation expense</button>
+            {% endif %}
+          {% endif %}
+          <a class="text-button" href="/app/settings#commute-settings" style="font-size:12px;">Commute Settings</a>
+        </div>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  <!-- Compact Actionable Daily Summary -->
+  <div class="stats-grid">
+    <a class="stat-card" href="/app/tasks" style="text-decoration:none;color:inherit;">
+      <span>Pending tasks</span>
+      <strong>{{ active_tasks|length }}</strong>
+      <small>Tap to view</small>
+    </a>
+    <a class="stat-card" href="/app/finances" style="text-decoration:none;color:inherit;">
+      <span>Available balance</span>
+      <strong>₱{{ '%.2f'|format((finance.totalCents or 0) / 100.0) }}</strong>
+      <small>{{ data.accounts|length }} wallets</small>
+    </a>
+    <a class="stat-card" href="/app/grades" style="text-decoration:none;color:inherit;">
+      <span>Academic standing</span>
+      <strong>{{ (grade|string)+'%' if grade is not none else '—' }}</strong>
+      <small>{{ 'Current average' if grade is not none else 'Open grades' }}</small>
+    </a>
+    <a class="stat-card accent" href="/app/planner" style="text-decoration:none;color:inherit;">
+      <span>Study sessions</span>
+      <strong>{{ data.studySessions|length }}</strong>
+      <small>Planned blocks</small>
+    </a>
+  </div>
+
+  <!-- Main Dashboard Two-Column Grid -->
+  <div class="dashboard-grid">
+    <!-- Upcoming Classes Today (excludes ongoing/ended & featured next class) -->
+    {% set now_hm = today.strftime('%H:%M') %}
+    {% set upcoming_today = [] %}
+    {% for item in data.classSessions if item.dayOfWeek == today.strftime('%A') and item.startTime > now_hm and item.id != sc.get('sessionId') %}
+      {% set _ = upcoming_today.append(item) %}
+    {% endfor %}
+    <section class="card">
+      <div class="card-heading">
+        <h3>Upcoming Classes</h3>
+        <a href="/app/schedule">Full schedule ↗</a>
+      </div>
+      {% for item in upcoming_today %}
+        <div class="class-block mint" style="border-left-color: {{ item.color or '#83c7b2' }};">
+          <small>{{ item.startTime|ampm(use_24h) }} – {{ item.endTime|ampm(use_24h) }}{% if item.room %} · Rm {{ item.room }}{% endif %}</small>
+          <b>{{ item.subjectCode ~ ' - ' if item.subjectCode else '' }}{{ item.subjectName }}</b>
+        </div>
+      {% else %}
+        <p class="muted" style="margin:4px 0;font-size:12.5px;">No additional upcoming classes today. <a class="text-link" href="/app/schedule">Open calendar ↗</a></p>
+      {% endfor %}
+    </section>
+
+    <!-- Upcoming Deadlines -->
+    <section class="card">
+      <div class="card-heading">
+        <h3>Upcoming Deadlines</h3>
+        <a href="/app/tasks">View all ↗</a>
+      </div>
+      {% for task in (active_tasks|sort(attribute='dueDate'))[:5] %}
+        <div class="list-row">
+          <span>□</span>
+          <div>
+            <b>{{ task.title }}</b>
+            <small>{{ task.subjectName or task.categoryName }}</small>
+          </div>
+          <span class="pill {{ 'danger' if task.dueDate < today.strftime('%Y-%m-%d') }}">{{ task.dueDate }}</span>
+        </div>
+      {% else %}
+        <div class="empty">
+          <span>☑</span>
+          <h4>A fresh page for your plans.</h4>
+          <p>Add your first task to see upcoming deadlines here.</p>
+          <a class="button small" href="/app/tasks">+ Create a task</a>
+        </div>
+      {% endfor %}
+    </section>
+
+    <!-- Connected Intelligence Box -->
+    <section class="card insight-card">
+      <div class="eyebrow">✧ &nbsp; CONNECTED INSIGHTS</div>
+      <h3>Your next step starts here.</h3>
+      <p>
+        {{ 'Review a customized study plan based on your deadlines, available hours, and project costs.' if profile.get('personalization') else 'Enable personalized insights in Settings to connect your schedule, workload, and budget.' }}
+      </p>
+      <a class="text-link" href="{{ '/app/planner' if profile.get('personalization') else '/app/settings' }}">
+        {{ 'Review study suggestions' if profile.get('personalization') else 'Manage preferences' }} ↗
+      </a>
+    </section>
+
+    <!-- Recent Activity Feed -->
+    <section class="card">
+      <div class="card-heading">
+        <h3>Recent Activity</h3>
+        <a class="text-button" href="/app/finances" style="font-size:12px;">View all ↗</a>
+      </div>
+      {% for item in recent_activity[:5] %}
+        <a class="list-row" href="{{ item.href }}" style="text-decoration:none;color:inherit;">
+          <span>{{ item.icon }}</span>
+          <div>
+            <b>{{ item.title }}</b>
+            <small>{{ item.subtitle }}</small>
+          </div>
+        </a>
+      {% else %}
+        <p class="muted">Your new tasks, classes, commutes, and transactions will appear here.</p>
+      {% endfor %}
+    </section>
+  </div>
+</div>
+
+<!-- Route & Directions Dialog -->
+<dialog id="route-detail-modal" class="modal modal-md" aria-labelledby="rd-title">
+  <div class="modal-header">
+    <div class="modal-header-text">
+      <h3 id="rd-title">Route &amp; Directions</h3>
+      <p>{{ sc.campusName or 'Campus Destination' }}</p>
+    </div>
+    <button type="button" class="modal-close-btn" data-close aria-label="Close">✕</button>
+  </div>
+  <div class="modal-body">
+    {% if sc.get('hasNextClass') and not sc.get('isOnline') %}
+      <div class="notice" style="margin:0;">
+        <div><strong>Destination:</strong> {{ sc.campus.formatted_address or sc.campusName }}</div>
+        {% if sc.campus.latitude %}<div><strong>Coordinates:</strong> {{ sc.campus.latitude }}, {{ sc.campus.longitude }}</div>{% endif %}
+        <div><strong>Travel Mode:</strong> {{ sc.travelModeLabel }} ({{ sc.travelMinutes }} min)</div>
+        <div><strong>Recommended Departure:</strong> {{ sc.recommendedDepartureLabel }} (ETA {{ sc.etaAtRecommendedLabel }})</div>
+        <div><strong>ETA if Leaving Now:</strong> {{ sc.etaIfLeavingNowLabel }}</div>
+        {% if sc.routeUpdatedAt %}<div><strong>Last Updated:</strong> {{ sc.routeUpdatedAt[:19]|replace('T',' ') }}</div>{% endif %}
+      </div>
+      {% if sc.campus.latitude %}
+        <a class="button" target="_blank" rel="noopener noreferrer"
+           href="https://www.google.com/maps/dir/?api=1&destination={{ sc.campus.latitude }},{{ sc.campus.longitude }}&travelmode={{ 'walking' if sc.travelMode=='walking' else ('bicycling' if sc.travelMode=='bicycle' else ('transit' if sc.travelMode=='transit' else 'driving')) }}">
+          Open in Google Maps ↗
+        </a>
+      {% endif %}
+    {% else %}
+      <p class="muted">No physical commute route required right now.</p>
+    {% endif %}
+  </div>
+</dialog>
+
+<!-- Optional Post-Commute Fare Logging Modal -->
+<dialog id="commute-expense-modal" class="modal modal-sm" aria-labelledby="ce-title">
+  <div class="modal-header">
+    <div class="modal-header-text">
+      <h3 id="ce-title">Log Transportation Expense</h3>
+      <p>Explicitly confirm to record this fare in your Finances ledger.</p>
+    </div>
+    <button type="button" class="modal-close-btn" data-close aria-label="Close">✕</button>
+  </div>
+  <form id="commute-expense-form">
+    <input type="hidden" name="commuteSessionId" id="ce-session-id" value="{{ arrived_trip.id if arrived_trip else (last_done.id if last_done else '') }}">
+    <div class="modal-body">
+      <div class="notice" style="margin:0;padding:8px 12px;font-size:12px;">Category: <strong>Transportation</strong> · Linked to this commute</div>
+      <label>Payment wallet
+        <select name="accountId" required>
+          <option value="">Select wallet</option>
+          {% for acct in data.accounts %}
+            <option value="{{ acct.id }}">{{ acct.name }} ({{ finance.balances.get(acct.id,0)|peso }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Actual fare (PHP)
+        <input type="number" name="amount" min="0.01" step="0.01" required value="{{ '%.2f'|format((sc.estimatedFareCents or 0)/100) if sc.estimatedFareCents else '' }}">
+      </label>
+      <label>Date
+        <input type="date" name="date" required value="{{ today.strftime('%Y-%m-%d') }}">
+      </label>
+      <label>Description
+        <input type="text" name="description" maxlength="200" value="Commute to {{ sc.campusName or 'Campus' }}">
+      </label>
+      <p class="form-status" id="ce-status" role="status"></p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="button outline" data-close>Cancel</button>
+      <button type="submit" class="button" id="ce-submit-btn">Confirm &amp; Post Expense</button>
+    </div>
+  </form>
+</dialog>
+
+<script id="smart-commute-data" type="application/json">{{ sc|tojson }}</script>
+<script type="module" src="/static/js/smart_commute.js" defer></script>

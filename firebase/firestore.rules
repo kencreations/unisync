@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) { return request.auth != null && request.auth.uid == uid; }
+    match /users/{uid} {
+      allow read: if owner(uid);
+      // V1 writes go through verified Flask APIs and Python validation.
+      allow write: if false;
+      match /{collection}/{document} {
+        allow read: if owner(uid) && collection in ['subjects','schedules','tasks','projects','transactions','budgets','grades','studySessions','recommendations','settings'];
+        allow write: if false;
+      }
+    }
+  }
+}

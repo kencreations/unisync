@@ -1,0 +1,92 @@
+{# Reusable Weekly Calendar Component - Modern Pastel Grid matching Design Reference #}
+<div class="calendar-viewport">
+  <div class="calendar-grid-wrap">
+    <!-- Day Headers Row -->
+    <div class="calendar-header-row">
+      <div class="calendar-gutter-header"></div>
+      {% for day in calendar.days %}
+        <div class="calendar-day-header {{ 'is-today' if day == calendar.today_day }}">
+          <span class="day-short">{{ day[:3] }}</span>
+          <span class="day-full">{{ day }}</span>
+          {% if day == calendar.today_day %}<span class="today-indicator">●</span>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Calendar Grid Body -->
+    <div class="calendar-body-grid" style="height: {{ calendar.total_height }}px;">
+      <!-- Time Gutter Labels (Y-axis) -->
+      <div class="calendar-time-gutter">
+        {% for hour in calendar.hours %}
+          <div class="calendar-time-label" style="top: {{ hour.top_px }}px;">
+            <span>{{ hour.label }}</span>
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- Horizontal Guide Lines -->
+      <div class="calendar-horizontal-lines">
+        {% for hour in calendar.hours %}
+          <div class="calendar-grid-line" style="top: {{ hour.top_px }}px;"></div>
+        {% endfor %}
+      </div>
+
+      <!-- Day Columns (X-axis) -->
+      {% for day in calendar.days %}
+        <div class="calendar-day-column {{ 'is-today-col' if day == calendar.today_day }}" data-day="{{ day }}">
+          {% for card in calendar.grid_by_day[day] %}
+            {% set col_width = (100 / card.total_cols) %}
+            {% set left_pct = (card.col_index * col_width) %}
+            <div class="calendar-class-card timetable-class-card"
+                 style="top: {{ card.top_px }}px;
+                        height: {{ card.height_px }}px;
+                        left: calc({{ left_pct }}% + 4px);
+                        width: calc({{ col_width }}% - 8px);
+                        background-color: {{ card.theme.bg }};
+                        border: 1px solid {{ card.theme.border }};"
+                 data-session-id="{{ card.id }}"
+                 data-subject-id="{{ card.subjectId }}"
+                 data-subject-code="{{ card.subjectCode }}"
+                 data-subject-name="{{ card.subjectName }}"
+                 data-day="{{ card.raw.dayOfWeek }}"
+                 data-start="{{ card.startTime }}"
+                 data-end="{{ card.endTime }}"
+                 data-room="{{ card.room }}"
+                 data-type="{{ card.sessionType }}"
+                 data-instructor="{{ card.instructor }}"
+                 tabindex="0"
+                 role="button"
+                 title="{{ card.subjectCode }}{% if card.subjectName %} - {{ card.subjectName }}{% endif %}&#10;{{ card.sessionType }}{% if card.room %} · {{ card.room }}{% endif %}&#10;{{ card.timeRange }}">
+              
+              <div class="card-content-wrap">
+                <!-- Top Header: Course Code / Title and Vertical Dots -->
+                <div class="calendar-card-top">
+                  <div class="calendar-card-title-group">
+                    <span class="calendar-card-code" style="color: {{ card.theme.title }};">{{ card.subjectCode }}</span>
+                    {% if card.subjectName and card.subjectName != card.subjectCode %}
+                      <span class="calendar-card-name" style="color: {{ card.theme.sub }};">{{ card.subjectName }}</span>
+                    {% endif %}
+                  </div>
+                  <span class="calendar-card-dots" style="color: {{ card.theme.dots }};" aria-hidden="true">⋮</span>
+                </div>
+
+                <!-- Middle: Session Type & Room -->
+                <div class="calendar-card-middle" style="color: {{ card.theme.sub }};">
+                  <span class="calendar-session-type">{{ card.sessionType }}</span>
+                  {% if card.room %}
+                    <span class="calendar-session-room">· {{ card.room }}</span>
+                  {% endif %}
+                </div>
+
+                <!-- Bottom: 12-hour Time Range -->
+                <div class="calendar-card-bottom" style="color: {{ card.theme.time }};">
+                  <span class="calendar-time-range">{{ card.timeRange }}</span>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,63 @@
+<div class="module-workspace">
+  <div class="card">
+    <div class="card-heading">
+      <h3>Your Workspace in Numbers</h3>
+      <a class="button small outline" href="/api/v2/export" download="unisync-export.json">⤓ Export Full Data (JSON)</a>
+    </div>
+    
+    <div class="stats-grid" style="margin-top:20px;">
+      <div class="stat-card">
+        <span>Class Sessions Tracked</span>
+        <strong>{{ data.classSessions|length }}</strong>
+        <small>Across {{ data.subjects|length }} subjects</small>
+      </div>
+      <div class="stat-card">
+        <span>Active Tasks Captured</span>
+        <strong>{{ active_tasks|length }}</strong>
+        <small>{{ data.tasks|selectattr('completed')|list|length }} completed</small>
+      </div>
+      <div class="stat-card">
+        <span>Financial Transactions</span>
+        <strong>{{ data.transactions|length }}</strong>
+        <small>{{ data.accounts|length }} accounts tracked</small>
+      </div>
+      <div class="stat-card">
+        <span>Saved Commute Routes</span>
+        <strong>{{ data.commuteRoutes|length }}</strong>
+        <small>{{ data.savedLocations|length }} locations</small>
+      </div>
+    </div>
+
+    <hr style="border:0;border-top:1px solid var(--line);margin:30px 0;">
+
+    <div class="dashboard-grid">
+      <!-- Task Completion Stats -->
+      <div>
+        <h4>Task Completion Status</h4>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+          {% for status_name in ['todo','doing','blocked','done'] %}
+            {% set cnt = data.tasks|selectattr('status','equalto',status_name)|list|length %}
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#f9f8fc;border-radius:6px;">
+              <span style="text-transform:capitalize;"><b>{{ status_name }}</b></span>
+              <span class="pill">{{ cnt }} task{{ 's' if cnt != 1 }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Financial Distribution -->
+      <div>
+        <h4>Account Balances Distribution</h4>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+          {% for acc in data.accounts if acc.id != 'legacy-unassigned' %}
+            {% set bal = finance.balances.get(acc.id, 0) %}
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#f9f8fc;border-radius:6px;">
+              <span><b>{{ acc.name }}</b> ({{ acc.type }})</span>
+              <span style="font-weight:600;">₱{{ '%.2f'|format(bal / 100.0) }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

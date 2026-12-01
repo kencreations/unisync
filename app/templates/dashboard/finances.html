@@ -1,0 +1,644 @@
+{% import 'components/forms.html' as f %}
+<div class="module-workspace" id="finances-workspace">
+  <!-- Internal Finance Navigation Tabs -->
+  <div class="finance-tabs-bar" role="tablist" aria-label="Finance sections">
+    <button type="button" class="fin-tab active" data-fin-tab="overview" role="tab" aria-selected="true">Overview</button>
+    <button type="button" class="fin-tab" data-fin-tab="transactions" role="tab">Transactions</button>
+    <button type="button" class="fin-tab" data-fin-tab="wallets" role="tab">Wallets</button>
+    <button type="button" class="fin-tab" data-fin-tab="budgets" role="tab">Budgets</button>
+    <button type="button" class="fin-tab" data-fin-tab="savings" role="tab">Savings</button>
+    <button type="button" class="fin-tab" data-fin-tab="bills" role="tab">Bills</button>
+    <button type="button" class="fin-tab" data-fin-tab="loans" role="tab">Loans</button>
+  </div>
+
+  <!-- ================= TAB 1: OVERVIEW ================= -->
+  <section class="fin-tab-panel active" id="fin-panel-overview">
+    {% if finance.hasLegacyNegative %}
+      <div class="notice" style="background:#fef2f2;border-color:#fecaca;color:#991b1b;margin:0 0 14px;">
+        <strong>Legacy negative wallet balance detected.</strong> Open the affected wallet to post a reconciliation adjustment.
+      </div>
+    {% endif %}
+
+    <!-- Prominent Purple Balance Hero Card -->
+    <div class="finance-hero-card">
+      <div class="finance-hero-top">
+        <div>
+          <span class="hero-eyebrow">TOTAL LIQUID WALLET BALANCE</span>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:4px;">
+            <strong class="hero-balance js-sensitive-amount" data-raw="{{ finance.totalCents|peso }}">{{ finance.totalCents|peso }}</strong>
+            <button type="button" class="hero-eye-btn" id="toggle-balance-vis" aria-label="Toggle balance visibility" title="Show/hide balances">👁</button>
+          </div>
+          <div class="hero-sub-metrics">
+            <span>Unallocated: <strong class="js-sensitive-amount" data-raw="{{ finance.unallocatedCents|peso }}">{{ finance.unallocatedCents|peso }}</strong></span>
+            <span>·</span>
+            <span>Net position: <strong class="js-sensitive-amount" data-raw="{{ finance.netPositionCents|peso }}">{{ finance.netPositionCents|peso }}</strong></span>
+          </div>
+        </div>
+        <div class="hero-period-pills">
+          <div class="hero-mini-stat">
+            <span>Income (month)</span>
+            <strong class="js-sensitive-amount" data-raw="{{ finance.incomeCents|peso }}">{{ finance.incomeCents|peso }}</strong>
+          </div>
+          <div class="hero-mini-stat">
+            <span>Expenses (month)</span>
+            <strong class="js-sensitive-amount" data-raw="{{ finance.expenseCents|peso }}">{{ finance.expenseCents|peso }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Quick Actions -->
+      <div class="finance-quick-actions">
+        <button type="button" class="quick-act-btn js-quick-tx" data-tx-type="expense"><span>−</span> Record Expense</button>
+        <button type="button" class="quick-act-btn js-quick-tx" data-tx-type="income"><span>+</span> Record Income</button>
+        <button type="button" class="quick-act-btn js-quick-tx" data-tx-type="transfer"><span>⇄</span> Transfer Money</button>
+        <button type="button" class="quick-act-btn" data-open="receipt-modal"><span>⇪</span> Scan Receipt</button>
+      </div>
+    </div>
+
+    <!-- Wallets Carousel / Preview -->
+    <div class="fin-section-header">
+      <h3>Wallets</h3>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <button type="button" class="text-button js-switch-fin-tab" data-target="wallets">View all →</button>
+        <button type="button" class="button small outline" data-open="account-modal">+ Add Wallet</button>
+      </div>
+    </div>
+    <div class="wallets-carousel">
+      {% for acct in data.accounts %}
+        {% set bal = finance.balances.get(acct.id, 0) %}
+        <article class="wallet-card js-open-wallet" data-wallet-id="{{ acct.id }}" style="background:{{ acct.color or '#6654a4' }};" tabindex="0" role="button">
+          <div class="wallet-card-top">
+            <span class="wallet-icon">{{ acct.icon or '💳' }}</span>
+            <span class="wallet-type-pill">{{ acct.type|replace('ewallet','E-wallet')|title }}</span>
+          </div>
+          <div class="wallet-card-name">{{ acct.name }}</div>
+          <div class="wallet-card-bal js-sensitive-amount" data-raw="{{ bal|peso }}">{{ bal|peso }}</div>
+        </article>
+      {% else %}
+        <div class="card empty" style="width:100%;padding:24px;">
+          <h4>No wallets yet</h4>
+          <p>Create your first Cash, GCash, Maya, or Bank wallet to start tracking balances.</p>
+          <button type="button" class="button small" data-open="account-modal">+ Create Wallet</button>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Overview Two-Column Grid: Allowance + Budgets & Recent Transactions -->
+    <div class="dashboard-grid" style="margin-top:4px;">
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <!-- Allowance Card -->
+        <section class="card" style="padding:18px;">
+          <div class="card-heading">
+            <h3>Allowance ({{ finance.allowance.frequency }})</h3>
+            <button type="button" class="button small" data-open="allowance-modal">Receive Allowance</button>
+          </div>
+          <div class="allowance-metrics-grid">
+            <div><small class="muted">Expected</small><strong>{{ finance.allowance.expectedCents|peso }}</strong></div>
+            <div><small class="muted">Received</small><strong>{{ finance.allowance.receivedCents|peso }}</strong></div>
+            <div><small class="muted">Period Spent</small><strong>{{ finance.allowance.spentCents|peso }}</strong></div>
+            <div><small class="muted">Suggested / day</small><strong>{{ finance.allowance.suggestedDailyCents|peso }}</strong></div>
+          </div>
+          <p style="margin:8px 0 0;font-size:11.5px;" class="muted">
+            {{ finance.allowance.periodStart }} to {{ finance.allowance.periodEnd }} · {{ finance.allowance.daysRemaining }} day(s) remaining · Avg {{ finance.allowance.avgDailySpentCents|peso }}/day
+          </p>
+        </section>
+
+        <!-- Active Budgets Preview -->
+        <section class="card" style="padding:18px;">
+          <div class="card-heading">
+            <h3>Active Budgets</h3>
+            <button type="button" class="text-button js-switch-fin-tab" data-target="budgets">Manage →</button>
+          </div>
+          {% for b in finance.budgets[:3] %}
+            <div class="budget-mini-row">
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;">
+                <strong>{{ b.name }}</strong>
+                <span>{{ b.spentCents|peso }} / {{ b.limitCents|peso }} <span class="pill {{ 'danger' if b.status=='Overspent' else ('warning' if b.status=='Near limit' else 'mint') }}">{{ b.status }}</span></span>
+              </div>
+              <div class="cat-progress-track"><div class="cat-progress-fill" style="width:{{ b.percent }}%;background:{{ '#c93b3b' if b.status=='Overspent' else '#318573' }};"></div></div>
+            </div>
+          {% else %}
+            <p class="muted" style="margin:0;font-size:12.5px;">No active budgets. Allocate available funds in the Budgets tab.</p>
+          {% endfor %}
+        </section>
+
+        <!-- 7-Day Spending & Top Categories -->
+        <section class="card" style="padding:18px;">
+          <div class="card-heading">
+            <h3>7-Day Spending & Categories</h3>
+          </div>
+          <div class="mini-bars-row">
+            {% for d in finance.daily %}
+              <div class="mini-bar-col" title="{{ d.date }}: {{ d.amountCents|peso }}">
+                <div class="mini-bar-track"><div class="mini-bar-fill" style="height:{{ d.percent }}%;"></div></div>
+                <span>{{ d.date[8:10] }}</span>
+              </div>
+            {% endfor %}
+          </div>
+          {% if finance.spendingByCategory %}
+            <div style="margin-top:12px;display:flex;flex-direction:column;gap:6px;">
+              {% for cat in finance.spendingByCategory[:4] %}
+                <div style="display:flex;justify-content:space-between;font-size:12px;">
+                  <span>{{ cat.name }}</span>
+                  <strong>{{ cat.amountCents|peso }} ({{ cat.percent }}%)</strong>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </section>
+      </div>
+
+      <!-- Recent Transactions & Upcoming Bills -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <section class="card" style="padding:18px;">
+          <div class="card-heading">
+            <h3>Recent Transactions</h3>
+            <button type="button" class="text-button js-switch-fin-tab" data-target="transactions">View all →</button>
+          </div>
+          {% for tx in finance.recentTransactions[:4] %}
+            <div class="tx-compact-row">
+              <div style="min-width:0;">
+                <strong style="font-size:13px;">{{ tx.displayTitle }}</strong>
+                <div class="muted" style="font-size:11px;">{{ tx.walletName }}{% if tx.timeLabel %} · {{ tx.timeLabel }}{% endif %} · {{ tx.dateGroupLabel }}</div>
+              </div>
+              <strong class="tx-amt {{ 'is-in' if tx.type in ['income','refund','loan_received','repayment_received'] else ('is-xfer' if tx.type=='transfer' else 'is-out') }}">
+                {{ '+' if tx.type in ['income','refund','loan_received','repayment_received'] else ('⇄ ' if tx.type=='transfer' else '−') }}{{ tx.amountCents|peso }}
+              </strong>
+            </div>
+          {% else %}
+            <p class="muted" style="margin:0;font-size:12.5px;">No transactions recorded yet.</p>
+          {% endfor %}
+        </section>
+
+        {% set unpaid_bills = data.bills|rejectattr('paid')|list %}
+        {% if unpaid_bills %}
+          <section class="card" style="padding:18px;">
+            <div class="card-heading">
+              <h3>Upcoming Bills</h3>
+              <button type="button" class="text-button js-switch-fin-tab" data-target="bills">View all →</button>
+            </div>
+            {% for b in unpaid_bills[:3] %}
+              <div class="tx-compact-row">
+                <div>
+                  <strong style="font-size:13px;">{{ b.name }}</strong>
+                  <div class="muted" style="font-size:11px;">Due {{ b.dueDate }} · {{ b.recurrence }}</div>
+                </div>
+                <button type="button" class="button small outline" data-pay-bill="{{ b.id }}">Pay {{ b.amountCents|peso }}</button>
+              </div>
+            {% endfor %}
+          </section>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 2: TRANSACTIONS ================= -->
+  <section class="fin-tab-panel" id="fin-panel-transactions">
+    <div class="toolbar">
+      <div class="toolbar-left" style="flex:1;">
+        <input type="search" id="tx-search" placeholder="Search description or merchant…" style="max-width:220px;padding:7px 12px;font-size:12px;">
+        <select id="tx-filter-type" style="width:auto;padding:7px 10px;font-size:12px;">
+          <option value="">All types</option>
+          <option value="expense">Expense</option>
+          <option value="income">Income</option>
+          <option value="transfer">Transfer</option>
+          <option value="loan_received">Borrowed</option>
+          <option value="loan_given">Lent</option>
+          <option value="repayment_made">Loan repayment</option>
+          <option value="repayment_received">Repayment received</option>
+        </select>
+        <select id="tx-filter-wallet" style="width:auto;padding:7px 10px;font-size:12px;">
+          <option value="">All wallets</option>
+          {% for acct in data.accounts %}<option value="{{ acct.id }}">{{ acct.name }}</option>{% endfor %}
+        </select>
+        <select id="tx-filter-cat" style="width:auto;padding:7px 10px;font-size:12px;">
+          <option value="">All categories</option>
+          {% for c in data.transactionCategories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <button type="button" class="button small js-quick-tx" data-tx-type="expense">+ Record Transaction</button>
+    </div>
+
+    <div id="tx-history-list" style="margin-top:12px;"></div>
+  </section>
+
+  <!-- ================= TAB 3: WALLETS ================= -->
+  <section class="fin-tab-panel" id="fin-panel-wallets">
+    <div class="fin-section-header">
+      <div>
+        <h3>Your Wallets</h3>
+        <p class="muted" style="margin:0;font-size:12px;">Manually tracked accounts. Normal wallet balances cannot go negative.</p>
+      </div>
+      <button type="button" class="button small" data-open="account-modal">+ Add Wallet</button>
+    </div>
+    <div class="wallets-grid">
+      {% for acct in data.accounts %}
+        {% set bal = finance.balances.get(acct.id, 0) %}
+        <article class="wallet-card wallet-card-lg js-open-wallet" data-wallet-id="{{ acct.id }}" style="background:{{ acct.color or '#6654a4' }};" tabindex="0" role="button">
+          <div class="wallet-card-top">
+            <span class="wallet-icon">{{ acct.icon or '💳' }}</span>
+            <span class="wallet-type-pill">{{ acct.type|replace('ewallet','E-wallet')|title }}</span>
+          </div>
+          <div class="wallet-card-name">{{ acct.name }}</div>
+          <div class="wallet-card-bal js-sensitive-amount" data-raw="{{ bal|peso }}">{{ bal|peso }}</div>
+          <div class="wallet-card-actions">
+            {{ f.edit('accounts', acct.id, 'account-modal') }}
+            {{ f.archive('accounts', acct.id) }}
+          </div>
+        </article>
+      {% else %}
+        <div class="card empty" style="grid-column:1/-1;">
+          <h4>No wallets configured.</h4>
+          <p>Add your Cash, GCash, Maya, or Bank wallet to begin.</p>
+          <button type="button" class="button small" data-open="account-modal">+ Add Wallet</button>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- ================= TAB 4: BUDGETS ================= -->
+  <section class="fin-tab-panel" id="fin-panel-budgets">
+    <div class="fin-section-header">
+      <div>
+        <h3>Funded Budgets</h3>
+        <p class="muted" style="margin:0;font-size:12px;">Available unallocated funds: <strong>{{ finance.unallocatedCents|peso }}</strong></p>
+      </div>
+      <button type="button" class="button small" data-open="budget-modal">+ Add Budget</button>
+    </div>
+    <div class="gradebook-grid">
+      {% for item in finance.budgets %}
+        <article class="card gradebook-card" style="padding:18px;">
+          <div class="gradebook-card-header">
+            <div>
+              <span class="pill {{ 'danger' if item.status=='Overspent' else ('warning' if item.status=='Near limit' else 'mint') }}">{{ item.status }}</span>
+              {% if item.isForecast %}<span class="pill">Forecast</span>{% endif %}
+              <h3 style="margin:6px 0 2px;font-size:17px;">{{ item.name }}</h3>
+              <p class="muted" style="margin:0;font-size:11.5px;">{{ item.startDate }} to {{ item.endDate }}</p>
+            </div>
+            <strong>{{ item.rawPercent }}%</strong>
+          </div>
+          <div class="cat-progress-track" style="height:8px;">
+            <div class="cat-progress-fill" style="width:{{ item.percent }}%;background:{{ '#c93b3b' if item.status=='Overspent' else '#318573' }};"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;">
+            <span>Spent: <strong>{{ item.spentCents|peso }}</strong></span>
+            <span>Limit: <strong>{{ item.limitCents|peso }}</strong></span>
+            <span>{{ 'Overspent by ' if item.remainingCents < 0 else 'Remaining: ' }}<strong>{{ (item.remainingCents|abs)|peso }}</strong></span>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;border-top:1px solid #f0edf5;padding-top:10px;">
+            {{ f.edit('budgets', item.id, 'budget-modal') }}
+            {{ f.archive('budgets', item.id) }}
+          </div>
+        </article>
+      {% else %}
+        <div class="card empty" style="grid-column:1/-1;">
+          <h4>No budgets allocated.</h4>
+          <p>Allocate available wallet funds to spending categories without deducting from your ledger.</p>
+          <button type="button" class="button small" data-open="budget-modal">+ Create Budget</button>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- ================= TAB 5: SAVINGS ================= -->
+  <section class="fin-tab-panel" id="fin-panel-savings">
+    <div class="fin-section-header">
+      <div>
+        <h3>Savings Goals</h3>
+        <p class="muted" style="margin:0;font-size:12px;">Reserve funds in an existing wallet or transfer into a dedicated savings wallet.</p>
+      </div>
+      <button type="button" class="button small" data-open="goal-modal">+ Add Goal</button>
+    </div>
+    <div class="gradebook-grid">
+      {% for g in finance.goals %}
+        <article class="card gradebook-card" style="padding:18px;">
+          <div class="gradebook-card-header">
+            <div>
+              <span class="pill">{{ 'Reserved in wallet' if g.mode=='reserved' else 'Savings wallet' }}</span>
+              <h3 style="margin:6px 0 2px;font-size:17px;">{{ g.name }}</h3>
+              {% if g.targetDate %}<p class="muted" style="margin:0;font-size:11.5px;">Target date: {{ g.targetDate }}</p>{% endif %}
+            </div>
+            <strong>{{ g.percent }}%</strong>
+          </div>
+          <div class="cat-progress-track" style="height:8px;"><div class="cat-progress-fill" style="width:{{ g.percent }}%;background:#6654a4;"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;">
+            <span>Saved: <strong>{{ g.savedCents|peso }}</strong></span>
+            <span>Target: <strong>{{ g.targetCents|peso }}</strong></span>
+            <span>Remaining: <strong>{{ g.remainingCents|peso }}</strong></span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid #f0edf5;padding-top:10px;">
+            <button type="button" class="button small js-goal-action" data-goal-id="{{ g.id }}" data-goal-op="contribute">+ Contribute</button>
+            <button type="button" class="button small outline js-goal-action" data-goal-id="{{ g.id }}" data-goal-op="withdraw">Withdraw</button>
+            {{ f.edit('savingsGoals', g.id, 'goal-modal') }}
+            {{ f.archive('savingsGoals', g.id) }}
+          </div>
+        </article>
+      {% else %}
+        <div class="card empty" style="grid-column:1/-1;">
+          <h4>No savings goals yet.</h4>
+          <p>Set a target for emergencies, tuition, or equipment.</p>
+          <button type="button" class="button small" data-open="goal-modal">+ Add Savings Goal</button>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- ================= TAB 6: BILLS ================= -->
+  <section class="fin-tab-panel" id="fin-panel-bills">
+    <div class="fin-section-header">
+      <div><h3>Bills</h3><p class="muted" style="margin:0;font-size:12px;">Unpaid future bills never reduce wallet balances until paid.</p></div>
+      <button type="button" class="button small" data-open="bill-modal">+ Add Bill</button>
+    </div>
+    <section class="card" style="padding:18px;">
+      {% for item in data.bills %}
+        <article class="record-row">
+          <div>
+            <strong>{{ item.name }}</strong>
+            <span class="pill {{ 'mint' if item.paid else 'warning' }}">{{ 'Paid' if item.paid else 'Unpaid' }}</span>
+            <p>{{ item.amountCents|peso }} · Due {{ item.dueDate }} · {{ item.recurrence }}</p>
+          </div>
+          <div>
+            {% if not item.paid %}<button type="button" class="button small outline" data-pay-bill="{{ item.id }}">Pay Bill</button>{% endif %}
+            {{ f.edit('bills', item.id, 'bill-modal') }}
+            {{ f.archive('bills', item.id) }}
+          </div>
+        </article>
+      {% else %}
+        <p class="muted" style="margin:0;">No bills configured.</p>
+      {% endfor %}
+    </section>
+  </section>
+
+  <!-- ================= TAB 7: LOANS ================= -->
+  <section class="fin-tab-panel" id="fin-panel-loans">
+    <div class="fin-section-header">
+      <div><h3>Loans & Receivables</h3><p class="muted" style="margin:0;font-size:12px;">Borrowed money and lending are tracked separately from income and expenses.</p></div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="button small outline js-quick-tx" data-tx-type="loan_received">Borrow Money</button>
+        <button type="button" class="button small js-quick-tx" data-tx-type="loan_given">Lend Money</button>
+      </div>
+    </div>
+    <div class="dashboard-grid" style="margin-top:0;">
+      <section class="card" style="padding:18px;">
+        <h3>Money I Owe (Payables · {{ finance.payableCents|peso }})</h3>
+        {% for item in finance.payables %}
+          <article class="record-row">
+            <div style="width:100%;">
+              <div style="display:flex;justify-content:space-between;"><strong>{{ item.party }}</strong><span class="pill">{{ item.status|title }}</span></div>
+              <p>{{ item.remainingCents|peso }} remaining of {{ item.principalCents|peso }}{% if item.dueDate %} · Due {{ item.dueDate }}{% endif %}</p>
+              <div class="cat-progress-track"><div class="cat-progress-fill" style="width:{{ item.percent }}%;background:#6654a4;"></div></div>
+            </div>
+            {% if item.remainingCents > 0 %}<button type="button" class="button small outline" data-repay="{{ item.id }}">Repay</button>{% endif %}
+          </article>
+        {% else %}<p class="muted">No payables recorded.</p>{% endfor %}
+      </section>
+
+      <section class="card" style="padding:18px;">
+        <h3>Money Owed to Me (Receivables · {{ finance.receivableCents|peso }})</h3>
+        {% for item in finance.receivables %}
+          <article class="record-row">
+            <div style="width:100%;">
+              <div style="display:flex;justify-content:space-between;"><strong>{{ item.party }}</strong><span class="pill">{{ item.status|title }}</span></div>
+              <p>{{ item.remainingCents|peso }} remaining of {{ item.principalCents|peso }}{% if item.dueDate %} · Due {{ item.dueDate }}{% endif %}</p>
+              <div class="cat-progress-track"><div class="cat-progress-fill" style="width:{{ item.percent }}%;background:#318573;"></div></div>
+            </div>
+            {% if item.remainingCents > 0 %}<button type="button" class="button small outline" data-repay="{{ item.id }}">Receive</button>{% endif %}
+          </article>
+        {% else %}<p class="muted">No receivables recorded.</p>{% endfor %}
+      </section>
+    </div>
+  </section>
+</div>
+
+<!-- ================= MODALS ================= -->
+{% macro account_select(name,label) %}
+  <label>{{ label }}
+    <select name="{{ name }}">
+      <option value="">Select wallet</option>
+      {% for item in data.accounts %}
+        <option value="{{ item.id }}">{{ item.name }} ({{ finance.balances.get(item.id,0)|peso }})</option>
+      {% endfor %}
+    </select>
+  </label>
+{% endmacro %}
+
+<!-- Dynamic Transaction Modal -->
+<dialog id="transaction-modal" class="modal modal-md" aria-labelledby="tx-modal-title">
+  <div class="modal-header">
+    <div class="modal-header-text">
+      <h3 id="tx-modal-title">Record Transaction</h3>
+      <p id="tx-modal-subtitle">Only fields relevant to your selected transaction type are shown.</p>
+    </div>
+    <button type="button" class="modal-close-btn" data-close aria-label="Close">✕</button>
+  </div>
+  <form id="dynamic-tx-form">
+    <input name="id" type="hidden">
+    <input name="idempotencyKey" type="hidden">
+    <input name="expectedUpdatedAt" type="hidden">
+    <input name="receiptId" type="hidden">
+    <div class="modal-body">
+      <div class="form-row">
+        <label>Transaction type
+          <select name="type" id="tx-type-select" required>
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+            <option value="transfer">Wallet transfer</option>
+            <option value="loan_received">Borrow money</option>
+            <option value="loan_given">Lend money</option>
+            <option value="repayment_made">Loan repayment</option>
+            <option value="repayment_received">Receive loan repayment</option>
+          </select>
+        </label>
+        <label>Amount (PHP)
+          <input name="amount" id="tx-amount-input" type="number" min="0.01" step="0.01" required placeholder="0.00">
+        </label>
+      </div>
+
+      <!-- Loan selector for repayments -->
+      <div id="tx-field-obligation" style="display:none;">
+        <label>Outstanding loan
+          <select name="obligationId" id="tx-obligation-select">
+            <option value="">Select loan</option>
+            {% for o in finance.obligations if o.remainingCents > 0 %}
+              <option value="{{ o.id }}" data-direction="{{ o.direction }}" data-remaining="{{ o.remainingCents }}">
+                {{ o.party }} ({{ o.remainingCents|peso }} remaining)
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label id="tx-source-label"><span>Source wallet</span>
+          <select name="accountId" id="tx-account-select" required>
+            <option value="">Select wallet</option>
+            {% for item in data.accounts %}
+              <option value="{{ item.id }}" data-balance="{{ finance.balances.get(item.id,0) }}">{{ item.name }} ({{ finance.balances.get(item.id,0)|peso }})</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label id="tx-field-dest" style="display:none;">Destination wallet
+          <select name="destinationAccountId" id="tx-dest-select">
+            <option value="">Select destination wallet</option>
+            {% for item in data.accounts %}
+              <option value="{{ item.id }}" data-balance="{{ finance.balances.get(item.id,0) }}">{{ item.name }} ({{ finance.balances.get(item.id,0)|peso }})</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+
+      <!-- Live Wallet Balance Preview -->
+      <div id="tx-balance-preview" class="notice" style="margin:0;padding:10px 12px;font-size:12px;display:none;"></div>
+
+      <div class="form-row">
+        <label id="tx-field-category">Category
+          <select name="categoryId" id="tx-category-select">
+            <option value="">Select category</option>
+            {% for item in data.transactionCategories %}
+              <option value="{{ item.id }}" data-type="{{ item.type }}">{{ item.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Date
+          <input name="date" id="tx-date-input" type="date" required value="{{ today.strftime('%Y-%m-%d') }}">
+        </label>
+      </div>
+
+      <!-- Loan counterparty & due date (only for borrow/lend) -->
+      <div id="tx-field-loan" style="display:none;">
+        <div class="form-row">
+          <label id="tx-party-label"><span>Counterparty</span>
+            <input name="merchant" id="tx-party-input" type="text" maxlength="160" placeholder="Name">
+          </label>
+          <label>Repayment due date (optional)
+            <input name="dueDate" id="tx-due-input" type="date">
+          </label>
+        </div>
+      </div>
+
+      <details id="tx-extra-details" style="border:1px solid #ece8f4;border-radius:8px;padding:8px 12px;">
+        <summary style="font-size:12px;font-weight:600;color:var(--ink);">Additional details (optional)</summary>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+          <label id="tx-field-merchant-opt">Merchant / Source
+            <input name="merchant" id="tx-merchant-opt" type="text" maxlength="160" placeholder="Optional merchant or income source">
+          </label>
+          <label>Description
+            <input name="description" id="tx-desc-input" type="text" maxlength="1000" placeholder="Optional notes">
+          </label>
+        </div>
+      </details>
+
+      <label class="checkbox" id="tx-budget-override-wrap" style="display:none;">
+        <input type="checkbox" id="tx-budget-override" name="confirmBudgetOverride">
+        <span>Confirm recording expense over funded budget limit</span>
+      </label>
+
+      <p class="form-status" id="tx-form-status" role="status"></p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="button outline" data-close>Cancel</button>
+      <button type="submit" class="button" id="tx-submit-btn">Save Transaction</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Wallet Create / Edit Modal -->
+{% call f.dialog('account-modal','Wallet details','accounts') %}
+  {{ f.input('name','Wallet name') }}
+  {{ f.select('type','Wallet type',[('cash','Cash'),('ewallet','E-wallet'),('bank','Bank account'),('savings','Savings account'),('other','Custom wallet')]) }}
+  {{ f.input('openingBalance','Opening balance (PHP)','number','0') }}
+  <div class="form-row">
+    {{ f.input('color','Card color','color','#6654a4') }}
+    {{ f.input('icon','Wallet icon (emoji)',required=false,value='💳') }}
+  </div>
+{% endcall %}
+
+<!-- Wallet Detail Modal -->
+<dialog id="wallet-detail-modal" class="modal modal-lg" aria-labelledby="wd-title">
+  <div class="modal-header">
+    <div class="modal-header-text">
+      <h3 id="wd-title">Wallet Details</h3>
+      <p id="wd-subtitle"></p>
+    </div>
+    <button type="button" class="modal-close-btn" data-close aria-label="Close">✕</button>
+  </div>
+  <div class="modal-body" id="wd-body"></div>
+  <div class="modal-footer">
+    <button type="button" class="button outline" id="wd-btn-edit">Wallet Settings</button>
+    <button type="button" class="button outline" id="wd-btn-transfer">Transfer</button>
+    <button type="button" class="button outline" id="wd-btn-income">+ Income</button>
+    <button type="button" class="button" id="wd-btn-expense">− Expense</button>
+  </div>
+</dialog>
+
+<!-- Budget Modal -->
+{% call f.dialog('budget-modal','Funded Budget','budgets') %}
+  <div class="notice" style="margin:0;padding:10px 12px;font-size:12px;">
+    Available unallocated funds across wallets: <strong>{{ finance.unallocatedCents|peso }}</strong>
+  </div>
+  {{ f.input('name','Budget name') }}
+  <label>Spending category
+    <select name="categoryId">
+      <option value="">All expense categories</option>
+      {% for item in data.transactionCategories if item.type=='expense' %}
+        <option value="{{ item.id }}">{{ item.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Funding wallet (optional — defaults to all wallets)
+    <select name="accountId">
+      <option value="">Combined pool of all wallets</option>
+      {% for item in data.accounts %}<option value="{{ item.id }}">{{ item.name }} ({{ finance.balances.get(item.id,0)|peso }})</option>{% endfor %}
+    </select>
+  </label>
+  {{ f.input('limit','Allocated limit (PHP)','number') }}
+  <div class="form-row">{{ f.input('startDate','Starts','date',today.strftime('%Y-%m-%d')) }}{{ f.input('endDate','Ends','date') }}</div>
+  {{ f.select('recurrence','Recurrence',[('once','One time'),('weekly','Weekly'),('monthly','Monthly')]) }}
+{% endcall %}
+
+<!-- Savings Goal Modal -->
+{% call f.dialog('goal-modal','Savings goal','savings-goals') %}
+  {{ f.input('name','Goal name') }}
+  {{ f.select('mode','Savings mode',[('wallet','Dedicated savings wallet'),('reserved','Reserve inside existing wallet')]) }}
+  {{ account_select('accountId','Target / funding wallet') }}
+  {{ f.input('target','Target (PHP)','number') }}
+  {{ f.input('monthlyContribution','Planned monthly contribution (PHP)','number','0') }}
+  {{ f.input('targetDate','Target date (optional)','date',required=false) }}
+{% endcall %}
+
+<!-- Savings Contribute / Withdraw Modal -->
+<dialog id="savings-move-modal" class="modal modal-sm" aria-labelledby="sav-move-title">
+  <div class="modal-header">
+    <div class="modal-header-text"><h3 id="sav-move-title">Savings Transfer</h3></div>
+    <button type="button" class="modal-close-btn" data-close aria-label="Close">✕</button>
+  </div>
+  <form id="savings-move-form">
+    <input type="hidden" name="goalId" id="sav-goal-id">
+    <input type="hidden" id="sav-goal-op">
+    <div class="modal-body">
+      {{ account_select('accountId','Funding / destination wallet') }}
+      <label>Amount (PHP)<input type="number" name="amount" min="0.01" step="0.01" required></label>
+      <p class="form-status" id="sav-move-status" role="status"></p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="button outline" data-close>Cancel</button>
+      <button type="submit" class="button">Confirm</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Receive Allowance Modal -->
+{% call f.dialog('allowance-modal','Receive Allowance','receive-allowance') %}
+  <p style="margin:0;font-size:12.5px;" class="muted">Records an actual allowance income transaction into your chosen wallet.</p>
+  {{ account_select('accountId','Receiving wallet') }}
+  {{ f.input('amount','Amount (PHP)','number','%.2f'|format(profile.get('allowance_cents',0)/100)) }}
+  {{ f.input('date','Date','date',today.strftime('%Y-%m-%d')) }}
+{% endcall %}
+
+<!-- Bills & Receipt Modals -->
+{% call f.dialog('bill-modal','Bill details','bills') %}{{ f.input('name','Bill name') }}{{ f.input('amount','Amount (PHP)','number') }}{{ f.input('dueDate','Due date','date') }}{{ f.select('recurrence','Recurrence',[('once','One time'),('weekly','Weekly'),('monthly','Monthly')]) }}{% endcall %}
+{% call f.dialog('pay-bill-modal','Record bill payment','pay-bill') %}<input name="billId" type="hidden"><input name="idempotencyKey" type="hidden">{{ account_select('accountId','Payment wallet') }}{{ f.input('date','Payment date','date',today.strftime('%Y-%m-%d')) }}{% endcall %}
+<dialog id="receipt-modal" class="modal modal-sm"><div class="modal-header"><div class="modal-header-text"><h3>Scan receipt</h3><p>Local extraction prepares a transaction for your review.</p></div><button type="button" class="modal-close-btn" data-close>×</button></div><div class="modal-body"><label>Receipt<input type="file" id="receipt-file" accept=".pdf,.jpg,.jpeg,.png"></label><button class="button" id="extract-receipt">Extract receipt</button><p id="receipt-status" role="status"></p></div></dialog>
+
+<script id="finance-data" type="application/json">{{ {'accounts': data.accounts, 'transactions': data.transactions, 'categories': data.transactionCategories, 'finance': finance}|tojson }}</script>
+<script type="module" src="/static/js/finances.js" defer></script>

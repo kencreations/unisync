@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="PNKrjA6vPlIZSySfR8vwRrhGFk2ELFIcWyHcJUb6">
+
+    <title>HEIDA - CHED One Touch - Higher Education Institution Data Analytics</title>
+
+    <link rel="preload" as="style" href="/build/assets/app-CavYdmBh.css" /><link rel="modulepreload" href="/build/assets/app-DMsN-rLE.js" /><link rel="stylesheet" href="/build/assets/app-CavYdmBh.css" data-navigate-track="reload" /><script type="module" src="/build/assets/app-DMsN-rLE.js" data-navigate-track="reload"></script>    <!-- Livewire Styles --><style >[wire\:loading][wire\:loading], [wire\:loading\.delay][wire\:loading\.delay], [wire\:loading\.inline-block][wire\:loading\.inline-block], [wire\:loading\.inline][wire\:loading\.inline], [wire\:loading\.block][wire\:loading\.block], [wire\:loading\.flex][wire\:loading\.flex], [wire\:loading\.table][wire\:loading\.table], [wire\:loading\.grid][wire\:loading\.grid], [wire\:loading\.inline-flex][wire\:loading\.inline-flex] {display: none;}[wire\:loading\.delay\.none][wire\:loading\.delay\.none], [wire\:loading\.delay\.shortest][wire\:loading\.delay\.shortest], [wire\:loading\.delay\.shorter][wire\:loading\.delay\.shorter], [wire\:loading\.delay\.short][wire\:loading\.delay\.short], [wire\:loading\.delay\.default][wire\:loading\.delay\.default], [wire\:loading\.delay\.long][wire\:loading\.delay\.long], [wire\:loading\.delay\.longer][wire\:loading\.delay\.longer], [wire\:loading\.delay\.longest][wire\:loading\.delay\.longest] {display: none;}[wire\:offline][wire\:offline] {display: none;}[wire\:dirty]:not(textarea):not(input):not(select) {display: none;}:root {--livewire-progress-bar-color: #2299dd;}[x-cloak="x-cloak"],[x-cloak=""] {display: none !important;}[wire\:cloak="wire:cloak"],[wire\:cloak=""] {display: none !important;}dialog#livewire-error::backdrop {background-color: rgba(0, 0, 0, .6);}</style>
+</head>
+
+<body class="antialiased">
+    <div class="min-h-screen">
+        <div wire:snapshot="{&quot;data&quot;:{&quot;regions&quot;:[null,{&quot;keys&quot;:[19,14,17,13,18,1,2,3,4,9,5,6,7,8,10,11,12,16],&quot;class&quot;:&quot;Illuminate\\Database\\Eloquent\\Collection&quot;,&quot;modelClass&quot;:&quot;App\\Models\\Region&quot;,&quot;s&quot;:&quot;elcln&quot;}],&quot;selectedRegionId&quot;:null,&quot;selectedProvinceId&quot;:null,&quot;selectedCityMunicipalityId&quot;:null,&quot;selectedTypeId&quot;:null,&quot;selectedProgramIds&quot;:[[],{&quot;s&quot;:&quot;arr&quot;}],&quot;search&quot;:&quot;&quot;,&quot;programSearch&quot;:&quot;&quot;,&quot;provinces&quot;:[[],{&quot;s&quot;:&quot;arr&quot;}],&quot;cityMunicipalities&quot;:[[],{&quot;s&quot;:&quot;arr&quot;}],&quot;types&quot;:[[],{&quot;s&quot;:&quot;arr&quot;}],&quot;programOptions&quot;:[[],{&quot;s&quot;:&quot;arr&quot;}],&quot;paginators&quot;:[[],{&quot;s&quot;:&quot;arr&quot;}]},&quot;memo&quot;:{&quot;id&quot;:&quot;rVkNgr2iu0FE32mkIqIE&quot;,&quot;name&quot;:&quot;public.hei-directory&quot;,&quot;path&quot;:&quot;hei-directory&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;release&quot;:&quot;a-a-a&quot;,&quot;children&quot;:[],&quot;scripts&quot;:[],&quot;assets&quot;:[],&quot;errors&quot;:[],&quot;locale&quot;:&quot;en&quot;},&quot;checksum&quot;:&quot;ef641d6f9b2b2c6c302fc158a7dd67d83b903f4286d3d760897d956f5e4c86fa&quot;}" wire:effects="{&quot;url&quot;:{&quot;selectedProvinceId&quot;:{&quot;as&quot;:&quot;selectedProvinceId&quot;,&quot;use&quot;:&quot;push&quot;,&quot;alwaysShow&quot;:false,&quot;except&quot;:&quot;&quot;},&quot;selectedCityMunicipalityId&quot;:{&quot;as&quot;:&quot;selectedCityMunicipalityId&quot;,&quot;use&quot;:&quot;push&quot;,&quot;alwaysShow&quot;:false,&quot;except&quot;:&quot;&quot;},&quot;selectedTypeId&quot;:{&quot;as&quot;:&quot;selectedTypeId&quot;,&quot;use&quot;:&quot;push&quot;,&quot;alwaysShow&quot;:false,&quot;except&quot;:&quot;&quot;},&quot;search&quot;:{&quot;as&quot;:&quot;search&quot;,&quot;use&quot;:&quot;push&quot;,&quot;alwaysShow&quot;:false,&quot;except&quot;:&quot;&quot;}}}" wire:id="rVkNgr2iu0FE32mkIqIE" class="min-h-screen bg-[#F1F5F9]">
+    
+    <div class="fixed inset-0 overflow-hidden pointer-events-none -z-10">
+        <div class="absolute -top-[10%] -left-[5%] w-[40%] h-[40%] rounded-full bg-[#0632A0]/5 blur-[120px]"></div>
+        <div class="absolute top-[20%] -right-[10%] w-[35%] h-[35%] rounded-full bg-[#C7102E]/5 blur-[100px]"></div>
+        <div class="absolute -bottom-[10%] left-[20%] w-[50%] h-[50%] rounded-full bg-[#3A81C3]/5 blur-[140px]"></div>
+    </div>
+
+    <div class="relative px-6 isolate pt-14 lg:px-8">
+        
+        <div class="max-w-7xl mx-auto mb-16">
+            <div class="text-center">
+                <div class="inline-flex items-center gap-2 px-3 py-1 mb-6 text-sm font-medium text-blue-700 border border-blue-200 rounded-full bg-blue-50/50 backdrop-blur-sm">
+                    <span class="relative flex w-2 h-2">
+                        <span class="absolute inline-flex w-full h-full bg-blue-400 rounded-full opacity-75 animate-ping"></span>
+                        <span class="relative inline-flex w-2 h-2 bg-blue-500 rounded-full"></span>
+                    </span>
+                    Official HEI Directory
+                </div>
+                <h1 class="text-4xl font-extrabold tracking-tight text-gray-900 sm:text-6xl">
+                    Higher Education <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#0632A0] to-[#3A81C3]">Directory</span>
+                </h1>
+                <p class="max-w-2xl mx-auto mt-6 text-lg leading-8 text-gray-600">
+                    <!--[if BLOCK]><![endif]-->                        Explore institutions across the Philippines. Select a regional office to view their detailed Higher Education Institution directory.
+                    <!--[if ENDBLOCK]><![endif]-->                </p>
+                
+                <div class="flex items-center justify-center gap-6 mt-10">
+                    <a href="/" class="group flex items-center gap-2 text-sm font-semibold leading-6 text-gray-600 hover:text-[#0632A0] transition-colors">
+                        <span class="flex items-center justify-center w-8 h-8 rounded-full bg-gray-100 group-hover:bg-blue-50 transition-colors">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+                        </span>
+                        Back Home
+                    </a>
+                    <!--[if BLOCK]><![endif]--><!--[if ENDBLOCK]><![endif]-->                </div>
+            </div>
+        </div>
+
+        <div class="max-w-8xl mx-auto pb-24">
+            <!--[if BLOCK]><![endif]-->                
+                <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                    <!--[if BLOCK]><![endif]-->                        <a href="https://heida.ched.gov.ph/hei-directory/19" 
+                           class="group relative flex flex-col p-8 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-blue-50 rounded-[2rem] hover:shadow-[0_20px_50px_rgba(6,50,160,0.08)] hover:border-blue-200 transition-all duration-500 overflow-hidden">
+                            
+                            <div class="absolute top-0 right-0 w-32 h-32 -mr-8 -mt-8 transition-transform duration-700 group-hover:scale-150">
+                                <div class="absolute inset-0 rounded-full bg-gradient-to-br from-[#0632A0]/5 to-[#3A81C3]/10"></div>
+                            </div>
+                            
+                            <div class="relative z-10">
+                                <div class="flex items-center justify-center w-12 h-12 mb-6 rounded-2xl bg-gradient-to-br from-[#0632A0] to-[#3A81C3] text-white shadow-lg group-hover:rotate-6 transition-transform">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors">Bangsamoro Autonomous Region In Muslim Mindanao (BARMM)</h3>
+                                <p class="mt-3 text-sm leading-relaxed text-gray-500">Explore educational institutions and statistical overview for this regional office.</p>
+                                
+                                <div class="flex items-center gap-2 mt-8 text-sm font-bold text-[#0632A0]">
+                                    Browse Directory 
+                                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                                </div>
+                            </div>
+                        </a>
+                                            <a href="https://heida.ched.gov.ph/hei-directory/14" 
+                           class="group relative flex flex-col p-8 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-blue-50 rounded-[2rem] hover:shadow-[0_20px_50px_rgba(6,50,160,0.08)] hover:border-blue-200 transition-all duration-500 overflow-hidden">
+                            
+                            <div class="absolute top-0 right-0 w-32 h-32 -mr-8 -mt-8 transition-transform duration-700 group-hover:scale-150">
+                                <div class="absolute inset-0 rounded-full bg-gradient-to-br from-[#0632A0]/5 to-[#3A81C3]/10"></div>
+                            </div>
+                            
+                            <div class="relative z-10">
+                                <div class="flex items-center justify-center w-12 h-12 mb-6 rounded-2xl bg-gradient-to-br from-[#0632A0] to-[#3A81C3] text-white shadow-lg group-hover:rotate-6 transition-transform">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors">Cordillera Administrative Region (CAR)</h3>
+                                <p class="mt-3 text-sm leading-relaxed text-gray-500">Explore educational institutions and statistical overview for this regional office.</p>
+                                
+                                <div class="flex items-center gap-2 mt-8 text-sm font-bold text-[#0632A0]">
+                                    Browse Directory 
+                                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                                </div>
+                            </div>
+                        </a>
+                                            <a href="https://heida.ched.gov.ph/hei-directory/17" 
+                           class="group relative flex flex-col p-8 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-blue-50 rounded-[2rem] hover:shadow-[0_20px_50px_rgba(6,50,160,0.08)] hover:border-blue-200 transition-all duration-500 overflow-hidden">
+                            
+                            <div class="absolute top-0 right-0 w-32 h-32 -mr-8 -mt-8 transition-transform duration-700 group-hover:scale-150">
+                                <div class="absolute inset-0 rounded-full bg-gradient-to-br from-[#0632A0]/5 to-[#3A81C3]/10"></div>
+                            </div>
+                            
+                            <div class="relative z-10">
+                                <div class="flex items-center justify-center w-12 h-12 mb-6 rounded-2xl bg-gradient-to-br from-[#0632A0] to-[#3A81C3] text-white shadow-lg group-hover:rotate-6 transition-transform">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors">MIMAROPA Region</h3>
+                                <p class="mt-3 text-sm leading-relaxed text-gray-500">Explore educational institutions and statistical overview for this regional office.</p>
+                                
+                                <div class="flex items-center gap-2 mt-8 text-sm font-bold text-[#0632A0]">
+                                    Browse Directory 
+                                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                                </div>
+                            </div>
+                        </a>
+                                            <a href="https://heida.ched.gov.ph/hei-directory/13" 
+                           class="group relative flex flex-col p-8 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-blue-50 rounded-[2rem] hover:shadow-[0_20px_50px_rgba(6,50,160,0.08)] hover:border-blue-200 transition-all duration-500 overflow-hidden">
+                            
+                            <div class="absolute top-0 right-0 w-32 h-32 -mr-8 -mt-8 transition-transform duration-700 group-hover:scale-150">
+                                <div class="absolute inset-0 rounded-full bg-gradient-to-br from-[#0632A0]/5 to-[#3A81C3]/10"></div>
+                            </div>
+                            
+                            <div class="relative z-10">
+                                <div class="flex items-center justify-center w-12 h-12 mb-6 rounded-2xl bg-gradient-to-br from-[#0632A0] to-[#3A81C3] text-white shadow-lg group-hover:rotate-6 transition-transform">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors">National Capital Region (NCR)</h3>
+                                <p class="mt-3 text-sm leading-relaxed text-gray-500">Explore educational institutions and statistical overview for this regional office.</p>
+                                
+                                <div class="flex items-center gap-2 mt-8 text-sm font-bold text-[#0632A0]">
+                                    Browse Directory 
+                                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                                </div>
+                            </div>
+                        </a>
+                                            <a href="https://heida.ched.gov.ph/hei-directory/18" 
+                           class="group relative flex flex-col p-8 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-blue-50 rounded-[2rem] hover:shadow-[0_20px_50px_rgba(6,50,160,0.08)] hover:border-blue-200 transition-all duration-500 overflow-hidden">
+                            
+                            <div class="absolute top-0 right-0 w-32 h-32 -mr-8 -mt-8 transition-transform duration-700 group-hover:scale-150">
+                                <div class="absolute inset-0 rounded-full bg-gradient-to-br from-[#0632A0]/5 to-[#3A81C3]/10"></div>
+                            </div>
+                            
+                            <div class="relative z-10">
+                                <div class="flex items-center justify-center w-12 h-12 mb-6 rounded-2xl bg-gradient-to-br from-[#0632A0] to-[#3A81C3] text-white shadow-lg group-hover:rotate-6 transition-transform">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors">Negros Island Region (NIR)</h3>
+                                <p class="mt-3 text-sm leading-relaxed text-gray-500">Explore educational institutions and statistical overview for this regional office.</p>
+                                
+                                <div class="flex items-center gap-2 mt-8 text-sm font-bold text-[#0632A0]">
+                                    Browse Directory 
+                                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                                </div>
+                            </div>
+                        </a>
+                                            <a href="https://heida.ched.gov.ph/hei-directory/1" 
+                           class="group relative flex flex-col p-8 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-blue-50 rounded-[2rem] hover:shadow-[0_20px_50px_rgba(6,50,160,0.08)] hover:border-blue-200 transition-all duration-500 overflow-hidden">
+                            
+                            <div class="absolute top-0 right-0 w-32 h-32 -mr-8 -mt-8 transition-transform duration-700 group-hover:scale-150">
+                                <div class="absolute inset-0 rounded-full bg-gradient-to-br from-[#0632A0]/5 to-[#3A81C3]/10"></div>
+                            </div>
+                            
+                            <div class="relative z-10">
+                                <div class="flex items-center justify-center w-12 h-12 mb-6 rounded-2xl bg-gradient-to-br from-[#0632A0] to-[#3A81C3] text-white shadow-lg group-hover:rotate-6 transition-transform">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors">Region I (Ilocos Region)</h3>
+                                <p class="mt-3 text-sm leading-relaxed text-gray-500">Explore educational institutions and statistical overview for this regional office.</p>
+                                
+                                <div class="flex items-center gap-2 mt-8 text-sm font-bold text-[#0632A0]">
+                                    Browse Directory 
+                                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                                </div>
+                            </div>
+                        </a>
+                                            <a href="https://heida.ched.gov.ph/hei-directory/2" 
+                           class="group relative flex flex-col p-8 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-blue-50 rounded-[2rem] hover:shadow-[0_20px_50px_rgba(6,50,160,0.08)] hover:border-blue-200 transition-all duration-500 overflow-hidden">
+                            
+                            <div class="absolute top-0 right-0 w-32 h-32 -mr-8 -mt-8 transition-transform duration-700 group-hover:scale-150">
+                                <div class="absolute inset-0 rounded-full bg-gradient-to-br from-[#0632A0]/5 to-[#3A81C3]/10"></div>
+                            </div>
+                            
+                            <div class="relative z-10">
+                                <div class="flex items-center justify-center w-12 h-12 mb-6 rounded-2xl bg-gradient-to-br from-[#0632A0] to-[#3A81C3] text-white shadow-lg group-hover:rotate-6 transition-transform">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors">Region II (Cagayan Valley)</h3>
+                                <p class="mt-3 text-sm leading-relaxed text-gray-500">Explore educational institutions and statistical overview for this regional office.</p>
+                                
+                                <div class="flex items-center gap-2 mt-8 text-sm font-bold text-[#0632A0]">
+                                    Browse Directory 
+                                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                                </div>
+                            </div>
+                        </a>
+                                            <a href="https://heida.ched.gov.ph/hei-directory/3" 
+                           class="group relative flex flex-col p-8 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-blue-50 rounded-[2rem] hover:shadow-[0_20px_50px_rgba(6,50,160,0.08)] hover:border-blue-200 transition-all duration-500 overflow-hidden">
+                            
+                            <div class="absolute top-0 right-0 w-32 h-32 -mr-8 -mt-8 transition-transform duration-700 group-hover:scale-150">
+                                <div class="absolute inset-0 rounded-full bg-gradient-to-br from-[#0632A0]/5 to-[#3A81C3]/10"></div>
+                            </div>
+                            
+                            <div class="relative z-10">
+                                <div class="flex items-center justify-center w-12 h-12 mb-6 rounded-2xl bg-gradient-to-br from-[#0632A0] to-[#3A81C3] text-white shadow-lg group-hover:rotate-6 transition-transform">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors">Region III (Central Luzon)</h3>
+                                <p class="mt-3 text-sm leading-relaxed text-gray-500">Explore educational institutions and statistical overview for this regional office.</p>
+                                
+                                <div class="flex items-center gap-2 mt-8 text-sm font-bold text-[#0632A0]">
+                                    Browse Directory 
+                                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                                </div>
+                            </div>
+                        </a>
+                                            <a href="https://heida.ched.gov.ph/hei-directory/4" 
+                           class="group relative flex flex-col p-8 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-blue-50 rounded-[2rem] hover:shadow-[0_20px_50px_rgba(6,50,160,0.08)] hover:border-blue-200 transition-all duration-500 overflow-hidden">
+                            
+                            <div class="absolute top-0 right-0 w-32 h-32 -mr-8 -mt-8 transition-transform duration-700 group-hover:scale-150">
+                                <div class="absolute inset-0 rounded-full bg-gradient-to-br from-[#0632A0]/5 to-[#3A81C3]/10"></div>
+                            </div>
+                            
+                            <div class="relative z-10">
+                                <div class="flex items-center justify-center w-12 h-12 mb-6 rounded-2xl bg-gradient-to-br from-[#0632A0] to-[#3A81C3] text-white shadow-lg group-hover:rotate-6 transition-transform">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors">Region IV-A (CALABARZON)</h3>
+                                <p class="mt-3 text-sm leading-relaxed text-gray-500">Explore educational institutions and statistical overview for this regional office.</p>
+                                
+                                <div class="flex items-center gap-2 mt-8 text-sm font-bold text-[#0632A0]">
+                                    Browse Directory 
+                                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                                </div>
+                            </div>
+                        </a>
+                                            <a href="https://heida.ched.gov.ph/hei-directory/9" 
+                           class="group relative flex flex-col p-8 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-blue-50 rounded-[2rem] hover:shadow-[0_20px_50px_rgba(6,50,160,0.08)] hover:border-blue-200 transition-all duration-500 overflow-hidden">
+                            
+                            <div class="absolute top-0 right-0 w-32 h-32 -mr-8 -mt-8 transition-transform duration-700 group-hover:scale-150">
+                                <div class="absolute inset-0 rounded-full bg-gradient-to-br from-[#0632A0]/5 to-[#3A81C3]/10"></div>
+                            </div>
+                            
+                            <div class="relative z-10">
+                                <div class="flex items-center justify-center w-12 h-12 mb-6 rounded-2xl bg-gradient-to-br from-[#0632A0] to-[#3A81C3] text-white shadow-lg group-hover:rotate-6 transition-transform">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors">Region IX (Zamboanga Peninsula)</h3>
+                                <p class="mt-3 text-sm leading-relaxed text-gray-500">Explore educational institutions and statistical overview for this regional office.</p>
+                                
+                                <div class="flex items-center gap-2 mt-8 text-sm font-bold text-[#0632A0]">
+                                    Browse Directory 
+                                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                                </div>
+                            </div>
+                        </a>
+                                            <a href="https://heida.ched.gov.ph/hei-directory/5" 
+                           class="group relative flex flex-col p-8 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-blue-50 rounded-[2rem] hover:shadow-[0_20px_50px_rgba(6,50,160,0.08)] hover:border-blue-200 transition-all duration-500 overflow-hidden">
+                            
+                            <div class="absolute top-0 right-0 w-32 h-32 -mr-8 -mt-8 transition-transform duration-700 group-hover:scale-150">
+                                <div class="absolute inset-0 rounded-full bg-gradient-to-br from-[#0632A0]/5 to-[#3A81C3]/10"></div>
+                            </div>
+                            
+                            <div class="relative z-10">
+                                <div class="flex items-center justify-center w-12 h-12 mb-6 rounded-2xl bg-gradient-to-br from-[#0632A0] to-[#3A81C3] text-white shadow-lg group-hover:rotate-6 transition-transform">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors">Region V (Bicol Region)</h3>
+                                <p class="mt-3 text-sm leading-relaxed text-gray-500">Explore educational institutions and statistical overview for this regional office.</p>
+                                
+                                <div class="flex items-center gap-2 mt-8 text-sm font-bold text-[#0632A0]">
+                                    Browse Directory 
+                                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                                </div>
+                            </div>
+                        </a>
+                                            <a href="https://heida.ched.gov.ph/hei-directory/6" 
+                           class="group relative flex flex-col p-8 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-blue-50 rounded-[2rem] hover:shadow-[0_20px_50px_rgba(6,50,160,0.08)] hover:border-blue-200 transition-all duration-500 overflow-hidden">
+                            
+                            <div class="absolute top-0 right-0 w-32 h-32 -mr-8 -mt-8 transition-transform duration-700 group-hover:scale-150">
+                                <div class="absolute inset-0 rounded-full bg-gradient-to-br from-[#0632A0]/5 to-[#3A81C3]/10"></div>
+                            </div>
+                            
+                            <div class="relative z-10">
+                                <div class="flex items-center justify-center w-12 h-12 mb-6 rounded-2xl bg-gradient-to-br from-[#0632A0] to-[#3A81C3] text-white shadow-lg group-hover:rotate-6 transition-transform">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors">Region VI (Western Visayas)</h3>
+                                <p class="mt-3 text-sm leading-relaxed text-gray-500">Explore educational institutions and statistical overview for this regional office.</p>
+                                
+                                <div class="flex items-center gap-2 mt-8 text-sm font-bold text-[#0632A0]">
+                                    Browse Directory 
+                                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                                </div>
+                            </div>
+                        </a>
+                                            <a href="https://heida.ched.gov.ph/hei-directory/7" 
+                           class="group relative flex flex-col p-8 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-blue-50 rounded-[2rem] hover:shadow-[0_20px_50px_rgba(6,50,160,0.08)] hover:border-blue-200 transition-all duration-500 overflow-hidden">
+                            
+                            <div class="absolute top-0 right-0 w-32 h-32 -mr-8 -mt-8 transition-transform duration-700 group-hover:scale-150">
+                                <div class="absolute inset-0 rounded-full bg-gradient-to-br from-[#0632A0]/5 to-[#3A81C3]/10"></div>
+                            </div>
+                            
+                            <div class="relative z-10">
+                                <div class="flex items-center justify-center w-12 h-12 mb-6 rounded-2xl bg-gradient-to-br from-[#0632A0] to-[#3A81C3] text-white shadow-lg group-hover:rotate-6 transition-transform">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors">Region VII (Central Visayas)</h3>
+                                <p class="mt-3 text-sm leading-relaxed text-gray-500">Explore educational institutions and statistical overview for this regional office.</p>
+                                
+                                <div class="flex items-center gap-2 mt-8 text-sm font-bold text-[#0632A0]">
+                                    Browse Directory 
+                                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                                </div>
+                            </div>
+                        </a>
+                                            <a href="https://heida.ched.gov.ph/hei-directory/8" 
+                           class="group relative flex flex-col p-8 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-blue-50 rounded-[2rem] hover:shadow-[0_20px_50px_rgba(6,50,160,0.08)] hover:border-blue-200 transition-all duration-500 overflow-hidden">
+                            
+                            <div class="absolute top-0 right-0 w-32 h-32 -mr-8 -mt-8 transition-transform duration-700 group-hover:scale-150">
+                                <div class="absolute inset-0 rounded-full bg-gradient-to-br from-[#0632A0]/5 to-[#3A81C3]/10"></div>
+                            </div>
+                            
+                            <div class="relative z-10">
+                                <div class="flex items-center justify-center w-12 h-12 mb-6 rounded-2xl bg-gradient-to-br from-[#0632A0] to-[#3A81C3] text-white shadow-lg group-hover:rotate-6 transition-transform">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors">Region VIII (Eastern Visayas)</h3>
+                                <p class="mt-3 text-sm leading-relaxed text-gray-500">Explore educational institutions and statistical overview for this regional office.</p>
+                                
+                                <div class="flex items-center gap-2 mt-8 text-sm font-bold text-[#0632A0]">
+                                    Browse Directory 
+                                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                                </div>
+                            </div>
+                        </a>
+                                            <a href="https://heida.ched.gov.ph/hei-directory/10" 
+                           class="group relative flex flex-col p-8 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-blue-50 rounded-[2rem] hover:shadow-[0_20px_50px_rgba(6,50,160,0.08)] hover:border-blue-200 transition-all duration-500 overflow-hidden">
+                            
+                            <div class="absolute top-0 right-0 w-32 h-32 -mr-8 -mt-8 transition-transform duration-700 group-hover:scale-150">
+                                <div class="absolute inset-0 rounded-full bg-gradient-to-br from-[#0632A0]/5 to-[#3A81C3]/10"></div>
+                            </div>
+                            
+                            <div class="relative z-10">
+                                <div class="flex items-center justify-center w-12 h-12 mb-6 rounded-2xl bg-gradient-to-br from-[#0632A0] to-[#3A81C3] text-white shadow-lg group-hover:rotate-6 transition-transform">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors">Region X (Northern Mindanao)</h3>
+                                <p class="mt-3 text-sm leading-relaxed text-gray-500">Explore educational institutions and statistical overview for this regional office.</p>
+                                
+                                <div class="flex items-center gap-2 mt-8 text-sm font-bold text-[#0632A0]">
+                                    Browse Directory 
+                                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                                </div>
+                            </div>
+                        </a>
+                                            <a href="https://heida.ched.gov.ph/hei-directory/11" 
+                           class="group relative flex flex-col p-8 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-blue-50 rounded-[2rem] hover:shadow-[0_20px_50px_rgba(6,50,160,0.08)] hover:border-blue-200 transition-all duration-500 overflow-hidden">
+                            
+                            <div class="absolute top-0 right-0 w-32 h-32 -mr-8 -mt-8 transition-transform duration-700 group-hover:scale-150">
+                                <div class="absolute inset-0 rounded-full bg-gradient-to-br from-[#0632A0]/5 to-[#3A81C3]/10"></div>
+                            </div>
+                            
+                            <div class="relative z-10">
+                                <div class="flex items-center justify-center w-12 h-12 mb-6 rounded-2xl bg-gradient-to-br from-[#0632A0] to-[#3A81C3] text-white shadow-lg group-hover:rotate-6 transition-transform">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors">Region XI (Davao Region)</h3>
+                                <p class="mt-3 text-sm leading-relaxed text-gray-500">Explore educational institutions and statistical overview for this regional office.</p>
+                                
+                                <div class="flex items-center gap-2 mt-8 text-sm font-bold text-[#0632A0]">
+                                    Browse Directory 
+                                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                                </div>
+                            </div>
+                        </a>
+                                            <a href="https://heida.ched.gov.ph/hei-directory/12" 
+                           class="group relative flex flex-col p-8 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-blue-50 rounded-[2rem] hover:shadow-[0_20px_50px_rgba(6,50,160,0.08)] hover:border-blue-200 transition-all duration-500 overflow-hidden">
+                            
+                            <div class="absolute top-0 right-0 w-32 h-32 -mr-8 -mt-8 transition-transform duration-700 group-hover:scale-150">
+                                <div class="absolute inset-0 rounded-full bg-gradient-to-br from-[#0632A0]/5 to-[#3A81C3]/10"></div>
+                            </div>
+                            
+                            <div class="relative z-10">
+                                <div class="flex items-center justify-center w-12 h-12 mb-6 rounded-2xl bg-gradient-to-br from-[#0632A0] to-[#3A81C3] text-white shadow-lg group-hover:rotate-6 transition-transform">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors">Region XII (SOCCSKSARGEN)</h3>
+                                <p class="mt-3 text-sm leading-relaxed text-gray-500">Explore educational institutions and statistical overview for this regional office.</p>
+                                
+                                <div class="flex items-center gap-2 mt-8 text-sm font-bold text-[#0632A0]">
+                                    Browse Directory 
+                                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                                </div>
+                            </div>
+                        </a>
+                                            <a href="https://heida.ched.gov.ph/hei-directory/16" 
+                           class="group relative flex flex-col p-8 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-blue-50 rounded-[2rem] hover:shadow-[0_20px_50px_rgba(6,50,160,0.08)] hover:border-blue-200 transition-all duration-500 overflow-hidden">
+                            
+                            <div class="absolute top-0 right-0 w-32 h-32 -mr-8 -mt-8 transition-transform duration-700 group-hover:scale-150">
+                                <div class="absolute inset-0 rounded-full bg-gradient-to-br from-[#0632A0]/5 to-[#3A81C3]/10"></div>
+                            </div>
+                            
+                            <div class="relative z-10">
+                                <div class="flex items-center justify-center w-12 h-12 mb-6 rounded-2xl bg-gradient-to-br from-[#0632A0] to-[#3A81C3] text-white shadow-lg group-hover:rotate-6 transition-transform">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors">Region XIII (Caraga)</h3>
+                                <p class="mt-3 text-sm leading-relaxed text-gray-500">Explore educational institutions and statistical overview for this regional office.</p>
+                                
+                                <div class="flex items-center gap-2 mt-8 text-sm font-bold text-[#0632A0]">
+                                    Browse Directory 
+                                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                                </div>
+                            </div>
+                        </a>
+                    <!--[if ENDBLOCK]><![endif]-->                </div>
+            <!--[if ENDBLOCK]><![endif]-->        </div>
+    </div>
+</div>
+    </div>
+
+    <script src="/livewire/livewire.min.js?id=dfa5f5ee"   data-csrf="PNKrjA6vPlIZSySfR8vwRrhGFk2ELFIcWyHcJUb6" data-update-uri="/livewire/update" data-navigate-once="true"></script>
+</body>
+
+</html>

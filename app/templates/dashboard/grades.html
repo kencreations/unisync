@@ -1,0 +1,592 @@
+{% import 'components/forms.html' as f %}
+<div class="module-workspace" id="grades-workspace">
+  <!-- Overall Academic Summary (never fabricates GWA/GPA across incompatible scales) -->
+  <div class="stats-grid">
+    <article class="stat-card">
+      <span>Enrolled subjects</span>
+      <strong>{{ gradebook.subjects|length }}</strong>
+      <small>Synced from your schedule</small>
+    </article>
+    <article class="stat-card">
+      <span>Configured gradebooks</span>
+      <strong>{{ gradebook.configuredCount }} / {{ gradebook.subjects|length }}</strong>
+      <small>{{ gradebook.unconfiguredCount }} awaiting policy setup</small>
+    </article>
+    <article class="stat-card">
+      <span>Recorded assessments</span>
+      <strong>{{ gradebook.totalAssessments }}</strong>
+      <small>Across all categories</small>
+    </article>
+    <article class="stat-card accent">
+      <span>Average current standing</span>
+      <strong>{{ (gradebook.averageStanding|string ~ '%') if gradebook.averageStanding is not none else '—' }}</strong>
+      <small>{{ 'Provisional across graded subjects' if gradebook.averageStanding is not none else 'Record assessments to begin' }}</small>
+    </article>
+  </div>
+
+  <!-- Search & Filter Toolbar -->
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <div class="segmented-control" role="group" aria-label="Subject configuration filter">
+        <button type="button" class="seg-btn active" data-grade-filter="all">All subjects</button>
+        <button type="button" class="seg-btn" data-grade-filter="configured">Configured</button>
+        <button type="button" class="seg-btn" data-grade-filter="unconfigured">Unconfigured</button>
+      </div>
+      {% if gradebook.terms %}
+        <select id="grade-term-filter" style="width:auto;min-width:150px;padding:6px 12px;font-size:12px;">
+          <option value="">All terms</option>
+          {% for term in gradebook.terms %}
+            <option value="{{ term }}">{{ term }}</option>
+          {% endfor %}
+        </select>
+      {% endif %}
+    </div>
+    <div class="toolbar-actions" style="flex:1;max-width:300px;">
+      <input type="search" id="grade-subject-search" placeholder="Search subject code or name…" style="padding:7px 12px;font-size:12px;">
+    </div>
+  </div>
+
+  <!-- Subject Gradebook Cards -->
+  {% if not gradebook.subjects %}
+    <section class="card empty">
+      <span>▤</span>
+      <h4>No enrolled subjects found.</h4>
+      <p>Add your classes in Academic Schedule first, and your subject gradebook cards will appear here automatically.</p>
+      <a class="button small" href="/app/schedule">Go to Academic Schedule ↗</a>
+    </section>
+  {% else %}
+    <div class="gradebook-grid" id="gradebook-grid">
+      {% for subj in gradebook.subjects %}
+        <article class="card gradebook-card"
+                 data-subject-id="{{ subj.subjectId }}"
+                 data-configured="{{ 'true' if subj.configured else 'false' }}"
+                 data-term="{{ subj.semester or '' }}"
+                 data-search="{{ (subj.subjectCode ~ ' ' ~ subj.subjectName)|lower }}"
+                 style="border-top: 4px solid {{ subj.color or '#6654a4' }};">
+          <!-- Card Header -->
+          <div class="gradebook-card-header">
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+                {% if subj.subjectCode and subj.subjectName and subj.subjectName != subj.subjectCode %}
+                  <span class="pill" style="font-weight:700;color:var(--ink);">{{ subj.subjectCode }}</span>
+                {% endif %}
+                {% if subj.units %}
+                  <span class="pill" style="background:#f5f4f8;">{{ subj.units }} units</span>
+                {% endif %}
+                {% if subj.semester %}
+                  <span class="pill" style="background:#f5f4f8;">{{ subj.semester }}</span>
+                {% endif %}
+                {% if subj.configured %}
+                  <span class="pill {{ 'mint' if subj.isFinal else 'warning' }}">
+                    {{ 'Final Grade' if subj.isFinal else 'Provisional' }}
+                  </span>
+                {% else %}
+                  <span class="pill">Unconfigured</span>
+                {% endif %}
+              </div>
+              <h3 style="margin:2px 0 0;font-size:17px;">{{ subj.subjectName or subj.subjectCode }}</h3>
+            </div>
+            <button type="button"
+                    class="btn-icon-round js-subject-settings"
+                    data-subject-id="{{ subj.subjectId }}"
+                    title="Configure subject grading settings"
+                    aria-label="Configure grading settings for {{ subj.subjectName or subj.subjectCode }}">⚙</button>
+          </div>
+
+          {% if subj.configured %}
+            <!-- Standing / Score Summary -->
+            <div class="gradebook-score-strip">
+              <div>
+                <span class="score-eyebrow">{{ 'Final Grade' if subj.isFinal else 'Current Standing (Provisional)' }}</span>
+                <div class="score-main-row">
+                  <strong class="score-big">
+                    {{ (subj.finalGrade|string ~ '%') if subj.isFinal else ((subj.currentStanding|string ~ '%') if subj.currentStanding is not none else 'Not graded') }}
+                  </strong>
+                  {% if subj.gradeLabel and subj.gradeLabel != 'Incomplete' %}
+                    <span class="pill mint" style="font-weight:700;font-size:12px;">{{ subj.gradeLabel }}</span>
+                  {% endif %}
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <span class="pill {{ 'mint' if subj.passingStatus == 'Passing' else ('danger' if subj.passingStatus == 'Below passing threshold' else '') }}">
+                  {{ subj.passingStatus }}
+                </span>
+                <div style="font-size:11px;color:var(--muted);margin-top:4px;">
+                  Pass: {{ subj.passingThreshold }}% · {{ subj.assessmentCount }} assessment{{ 's' if subj.assessmentCount != 1 }}
+                </div>
+              </div>
+            </div>
+
+            <!-- Coverage & Earned Points -->
+            <div class="gradebook-coverage-box">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:5px;">
+                <span>Earned: <strong>{{ subj.earnedPoints }}</strong> / 100 pts</span>
+                <span>Coverage: <strong>{{ subj.coveragePct }}%</strong> ({{ subj.remainingWeight }}% ungraded)</span>
+              </div>
+              <div class="cat-progress-track" style="height:7px;">
+                <div class="cat-progress-fill" style="width:{{ [subj.coveragePct, 100]|min }}%;background:#318573;"></div>
+              </div>
+            </div>
+
+            <!-- Category Breakdown -->
+            <div class="gradebook-categories-list">
+              {% for cat in subj.categories %}
+                <div class="gradebook-cat-item">
+                  <div class="gradebook-cat-top">
+                    <div>
+                      <strong>{{ cat.name }}</strong>
+                      <span class="muted" style="font-size:11px;">· {{ cat.weight }}% weight</span>
+                    </div>
+                    <div style="text-align:right;font-size:12px;">
+                      {% if cat.isGraded %}
+                        <strong>{{ cat.percentage }}%</strong>
+                        <span class="muted" style="font-size:11px;">({{ cat.weightedContribution }} / {{ cat.weight }} pts)</span>
+                      {% else %}
+                        <span class="muted" style="font-size:11px;">Not graded — {{ cat.weight }}% allocated</span>
+                      {% endif %}
+                    </div>
+                  </div>
+                  <div class="cat-progress-track">
+                    <div class="cat-progress-fill"
+                         style="width:{{ [cat.percentage or 0, 100]|min }}%;background:{{ '#6654a4' if cat.isGraded else '#e5e0ef' }};"></div>
+                  </div>
+                  {% if cat.assessments %}
+                    <details class="cat-assessments-details">
+                      <summary>
+                        <span>{{ cat.assessmentCount }} assessment{{ 's' if cat.assessmentCount != 1 }} ({{ 'Total points' if cat.calculationMethod == 'total_points' else ('Equal weight' if cat.calculationMethod == 'equal_weight' else 'Custom weighted') }})</span>
+                        <span style="font-size:12px;">▾</span>
+                      </summary>
+                      <div class="cat-assessments-body">
+                        {% for item in cat.assessments %}
+                          <div class="cat-assessment-row">
+                            <div style="min-width:0;">
+                              <strong style="font-size:12px;">{{ item.title }}</strong>
+                              <div class="muted" style="font-size:11px;">
+                                {% if item.maxScore %}
+                                  {{ item.obtainedScore|int if item.obtainedScore == item.obtainedScore|int else item.obtainedScore }} / {{ item.maxScore|int if item.maxScore == item.maxScore|int else item.maxScore }} ({{ item.calculatedPercentage }}%)
+                                {% else %}
+                                  {{ item.calculatedPercentage }}%
+                                {% endif %}
+                                {% if item.assessmentDate %} · {{ item.assessmentDate }}{% endif %}
+                              </div>
+                            </div>
+                            <div style="display:flex;gap:6px;flex-shrink:0;">
+                              <button type="button" class="text-button js-edit-assessment"
+                                      data-subject-id="{{ subj.subjectId }}"
+                                      data-assessment-id="{{ item.id }}"
+                                      style="font-size:11px;padding:3px 6px;">Edit</button>
+                              <button type="button" class="text-button js-archive-assessment"
+                                      data-id="{{ item.id }}"
+                                      style="font-size:11px;padding:3px 6px;color:#991b1b;">Archive</button>
+                            </div>
+                          </div>
+                        {% endfor %}
+                      </div>
+                    </details>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+
+            {% if subj.legacyRecords %}
+              <div class="notice" style="margin:10px 0 0;padding:10px 12px;font-size:11.5px;">
+                <strong>{{ subj.legacyRecords|length }} legacy assessment(s)</strong> need category assignment.
+                <button type="button" class="text-button js-open-gradebook" data-subject-id="{{ subj.subjectId }}" style="text-decoration:underline;padding:0 4px;">Review & migrate</button>
+              </div>
+            {% endif %}
+
+            <!-- Card Footer Actions -->
+            <div class="gradebook-card-actions">
+              <button type="button" class="button small js-add-assessment" data-subject-id="{{ subj.subjectId }}">+ Add Assessment</button>
+              <button type="button" class="button small outline js-subject-target" data-subject-id="{{ subj.subjectId }}">Target</button>
+              <button type="button" class="button small outline js-open-gradebook" data-subject-id="{{ subj.subjectId }}">View Gradebook</button>
+              <button type="button" class="button small outline mobile-only-btn js-toggle-card-cats">Categories ▾</button>
+            </div>
+          {% else %}
+            <!-- Unconfigured Empty State -->
+            <div class="gradebook-unconfigured-box">
+              <p style="margin:0 0 10px;font-size:12px;">
+                Not configured yet. Set category weights totaling 100% to track grades.
+              </p>
+              {% if subj.legacyRecords %}
+                <p style="margin:0 0 10px;font-size:12px;color:var(--ink);">
+                  <strong>{{ subj.legacyRecords|length }} legacy record(s)</strong>
+                  {% if subj.currentStanding is not none %} · {{ subj.currentStanding }}%{% endif %}
+                </p>
+              {% endif %}
+              <button type="button" class="button small js-subject-settings" data-subject-id="{{ subj.subjectId }}">Configure Grading ↗</button>
+            </div>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+
+<!-- 1. Global Grading Templates Settings Modal -->
+<dialog id="grading-templates-modal" class="modal modal-xl" aria-labelledby="templates-modal-title">
+  <div class="modal-header">
+    <div class="modal-header-text">
+      <h3 id="templates-modal-title">Global Grading Templates</h3>
+      <p>Create and customize reusable grading scales. Templates are user-configured and never assumed to be official institutional policy.</p>
+    </div>
+    <button type="button" class="modal-close-btn" data-close aria-label="Close">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="templates-split-layout">
+      <!-- Left: Template List -->
+      <div class="templates-list-pane">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="font-size:12px;text-transform:uppercase;letter-spacing:0.6px;color:var(--muted);">Your Templates</strong>
+          <button type="button" class="button small outline" id="btn-new-template">+ New</button>
+        </div>
+        <div id="templates-list"></div>
+      </div>
+
+      <!-- Right: Template Editor -->
+      <form id="template-editor-form" class="templates-editor-pane">
+        <input type="hidden" name="id" id="tpl-id">
+        <div class="form-row">
+          <label>Template name
+            <input type="text" name="name" id="tpl-name" required maxlength="120" placeholder="e.g. Numerical 1.00–5.00">
+          </label>
+          <label>Scale type
+            <select name="scaleType" id="tpl-scale-type">
+              <option value="numerical_lower_better">Numerical (1.00 highest)</option>
+              <option value="numerical_higher_better">Numerical (Higher is better)</option>
+              <option value="percentage">Percentage (0% – 100%)</option>
+              <option value="letter">Letter grading (A – F)</option>
+              <option value="pass_fail">Pass / Fail</option>
+              <option value="custom">Custom grading system</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label>Grading direction
+            <select name="direction" id="tpl-direction">
+              <option value="lower_better">Lower number is better (e.g. 1.00 best)</option>
+              <option value="higher_better">Higher number / letter is better</option>
+            </select>
+          </label>
+          <label>Highest grade label
+            <input type="text" name="highestGrade" id="tpl-highest" required maxlength="40" placeholder="e.g. 1.00, 4.00, A">
+          </label>
+          <label>Lowest grade label
+            <input type="text" name="lowestGrade" id="tpl-lowest" required maxlength="40" placeholder="e.g. 5.00, 0.00, F">
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label>Passing threshold (%)
+            <input type="number" name="passingThreshold" id="tpl-passing" min="0" max="100" step="0.01" required value="75">
+          </label>
+          <label>Decimal precision
+            <select name="decimalPrecision" id="tpl-precision">
+              <option value="0">0 decimals</option>
+              <option value="1">1 decimal</option>
+              <option value="2" selected>2 decimals</option>
+              <option value="3">3 decimals</option>
+              <option value="4">4 decimals</option>
+            </select>
+          </label>
+          <label>Rounding rule
+            <select name="roundingRule" id="tpl-rounding">
+              <option value="half_up">Standard (Half Up)</option>
+              <option value="half_even">Banker's (Half Even)</option>
+              <option value="none">No intermediate rounding</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="tpl-bands-wrap">
+          <label>Grade conversion boundaries (Minimum % = Equivalent label, one per line, must include 0)
+            <textarea name="bandsText" id="tpl-bands-text" rows="6" maxlength="4000" placeholder="97 = 1.00&#10;75 = 3.00&#10;0 = 5.00"></textarea>
+          </label>
+        </div>
+
+        <label class="checkbox" style="margin-top:8px;">
+          <input type="checkbox" name="isDefault" id="tpl-default">
+          <span>Set as default grading template for new subjects</span>
+        </label>
+
+        <p class="form-status" id="tpl-status" role="status"></p>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap;">
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="button small outline" id="btn-duplicate-template">Duplicate</button>
+            <button type="button" class="button small outline" id="btn-archive-template" style="color:#991b1b;">Archive</button>
+          </div>
+          <button type="submit" class="button small">Save Template</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</dialog>
+
+<!-- 2. Subject-Specific Grading Settings Modal -->
+<dialog id="subject-policy-modal" class="modal modal-xl" aria-labelledby="subject-policy-title">
+  <div class="modal-header">
+    <div class="modal-header-text">
+      <h3 id="subject-policy-title">Subject Grading Settings</h3>
+      <p id="subject-policy-subtitle">Configure categories totaling exactly 100% and select a grading scale for this subject.</p>
+    </div>
+    <button type="button" class="modal-close-btn" data-close aria-label="Close">✕</button>
+  </div>
+  <form id="subject-policy-form">
+    <input type="hidden" id="policy-subject-id" name="subjectId">
+    <div class="modal-body">
+      <div class="form-row">
+        <label>Grading scale template
+          <select id="policy-template-id" name="templateId"></select>
+        </label>
+        <label>Passing threshold (%)
+          <input type="number" id="policy-passing" name="passingThreshold" min="0" max="100" step="0.01" required value="75">
+        </label>
+        <label>Target grade (optional)
+          <input type="text" id="policy-target" name="targetGrade" placeholder="e.g. 85 or 1.50">
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label>Rounding rule
+          <select id="policy-rounding" name="roundingRule">
+            <option value="half_up">Standard (Half Up)</option>
+            <option value="half_even">Banker's (Half Even)</option>
+            <option value="none">No intermediate rounding</option>
+          </select>
+        </label>
+        <label>Decimal precision
+          <select id="policy-precision" name="decimalPrecision">
+            <option value="0">0 decimals</option>
+            <option value="1">1 decimal</option>
+            <option value="2" selected>2 decimals</option>
+            <option value="3">3 decimals</option>
+            <option value="4">4 decimals</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- Category Weight Progress Indicator -->
+      <div class="weight-summary-box" id="policy-weight-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px;">
+          <span>Total Category Weight: <strong id="policy-total-weight">0%</strong></span>
+          <span id="policy-weight-feedback" style="font-weight:600;">100% remaining</span>
+        </div>
+        <div class="cat-progress-track" style="height:8px;">
+          <div class="cat-progress-fill" id="policy-weight-bar" style="width:0%;background:#6654a4;"></div>
+        </div>
+      </div>
+
+      <!-- Quick Category Suggestions -->
+      <div>
+        <span style="font-size:11.5px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px;">Quick add category:</span>
+        <div class="chip-suggestions" id="policy-suggestions">
+          {% for cname in gradebook.suggestedCategories %}
+            <button type="button" class="filter-chip js-suggest-cat" data-name="{{ cname }}">+ {{ cname }}</button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Dynamic Category Rows -->
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:13px;">Assessment Categories</strong>
+          <button type="button" class="button small outline" id="btn-add-policy-category">+ Custom Category</button>
+        </div>
+        <div id="policy-categories-list" class="policy-categories-list"></div>
+      </div>
+
+      <!-- Reassignment prompt if removing a category with existing assessments -->
+      <div id="policy-removal-guard" class="notice" style="display:none;background:#fffbeb;border-color:#fde68a;color:#92400e;">
+        <p style="margin:0 0 8px;"><strong>Existing assessments detected in a removed category.</strong> Choose how to handle them:</p>
+        <div class="form-row">
+          <label>Reassign to another category
+            <select id="policy-reassign-cat"></select>
+          </label>
+          <label class="checkbox" style="margin-top:24px;">
+            <input type="checkbox" id="policy-archive-removed">
+            <span>Or archive those assessments</span>
+          </label>
+        </div>
+      </div>
+
+      <label class="checkbox" style="margin-top:4px;">
+        <input type="checkbox" id="policy-final-confirmed" name="finalConfirmed">
+        <span>Confirm all required assessments are complete (compute Final Grade instead of Provisional Standing)</span>
+      </label>
+
+      <p class="form-status" id="policy-status" role="status"></p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="button outline" data-close>Cancel</button>
+      <button type="submit" class="button" id="btn-save-policy">Save Subject Grading Policy</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 3. Add / Edit Assessment Modal -->
+<dialog id="assessment-modal" class="modal modal-md" aria-labelledby="assessment-modal-title">
+  <div class="modal-header">
+    <div class="modal-header-text">
+      <h3 id="assessment-modal-title">Add Assessment</h3>
+      <p id="assessment-modal-subtitle">Enter raw scores; percentage is calculated automatically.</p>
+    </div>
+    <button type="button" class="modal-close-btn" data-close aria-label="Close">✕</button>
+  </div>
+  <form id="assessment-form">
+    <input type="hidden" id="ass-id" name="id">
+    <input type="hidden" id="ass-subject-id" name="subjectId">
+    <div class="modal-body">
+      <div class="form-row">
+        <label>Assessment name
+          <input type="text" id="ass-title" name="title" required maxlength="160" placeholder="e.g. Activity 1">
+        </label>
+        <label>Category
+          <select id="ass-category-id" name="categoryId" required></select>
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label>Score obtained
+          <input type="number" id="ass-obtained" name="obtainedScore" min="0" step="any" required placeholder="e.g. 45">
+        </label>
+        <label>Maximum possible score
+          <input type="number" id="ass-max" name="maxScore" min="0.01" step="any" required placeholder="e.g. 50">
+        </label>
+      </div>
+
+      <div class="notice" style="margin:0;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;">Calculated assessment percentage:</span>
+        <strong id="ass-pct-preview" style="font-size:16px;color:var(--ink);">—</strong>
+      </div>
+
+      <div id="ass-custom-weight-wrap" style="display:none;">
+        <label>Custom assessment weight within category
+          <input type="number" id="ass-weight" name="weight" min="0.01" max="100" step="0.01" placeholder="e.g. 25">
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label>Date (optional)
+          <input type="date" id="ass-date" name="assessmentDate">
+        </label>
+        <label>Grading period (optional)
+          <input type="text" id="ass-period" name="gradingPeriod" maxlength="60" placeholder="e.g. Prelims, Midterms">
+        </label>
+      </div>
+
+      <label>Related task (optional)
+        <select id="ass-task-id" name="taskId">
+          <option value="">None</option>
+          {% for t in data.tasks %}
+            <option value="{{ t.id }}">{{ t.title }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>Notes (optional)
+        <input type="text" id="ass-notes" name="notes" maxlength="500" placeholder="Optional remarks">
+      </label>
+
+      <p class="form-status" id="ass-status" role="status"></p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="button outline" data-close>Cancel</button>
+      <button type="submit" class="button">Save Assessment</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 4. Detailed Subject Gradebook Modal -->
+<dialog id="gradebook-modal" class="modal modal-xl" aria-labelledby="gb-modal-title">
+  <div class="modal-header">
+    <div class="modal-header-text">
+      <h3 id="gb-modal-title">Subject Gradebook</h3>
+      <p id="gb-modal-subtitle"></p>
+    </div>
+    <button type="button" class="modal-close-btn" data-close aria-label="Close">✕</button>
+  </div>
+  <div class="modal-body" id="gb-modal-body"></div>
+  <div class="modal-footer">
+    <button type="button" class="button outline" id="gb-btn-settings">⚙ Subject Settings</button>
+    <button type="button" class="button outline" id="gb-btn-target">Target Calculator</button>
+    <button type="button" class="button" id="gb-btn-add">+ Add Assessment</button>
+  </div>
+</dialog>
+
+<!-- 5. Subject-Aware Target Grade Calculator Modal -->
+<dialog id="target-calculator-modal" class="modal modal-md" aria-labelledby="target-calc-title">
+  <div class="modal-header">
+    <div class="modal-header-text">
+      <h3 id="target-calc-title">Target Grade Calculator</h3>
+      <p>Automatically uses your recorded category scores, earned points, and remaining weight.</p>
+    </div>
+    <button type="button" class="modal-close-btn" data-close aria-label="Close">✕</button>
+  </div>
+  <form id="target-form">
+    <div class="modal-body">
+      <label>Subject
+        <select id="target-subject-id" name="subjectId" required>
+          <option value="">Select a configured subject</option>
+          {% for subj in gradebook.subjects %}
+            <option value="{{ subj.subjectId }}">{{ subj.subjectCode ~ ' — ' if subj.subjectCode else '' }}{{ subj.subjectName }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <div id="target-subject-snapshot" class="notice" style="margin:0;display:none;"></div>
+
+      <label>Desired target final grade (% or scale equivalent, e.g. 85 or 1.50)
+        <input type="text" id="target-value" name="target" required placeholder="e.g. 85 or 1.50">
+      </label>
+
+      <p class="form-status" id="target-result-status" role="status"></p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="button outline" data-close>Close</button>
+      <button type="submit" class="button">Calculate Required Average</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 6. Legacy Assessment Migration Modal -->
+<dialog id="legacy-migrate-modal" class="modal modal-sm" aria-labelledby="legacy-migrate-title">
+  <div class="modal-header">
+    <div class="modal-header-text">
+      <h3 id="legacy-migrate-title">Migrate Legacy Assessment</h3>
+      <p>Convert an older weight-based record into a category-based assessment. Original values are backed up.</p>
+    </div>
+    <button type="button" class="modal-close-btn" data-close aria-label="Close">✕</button>
+  </div>
+  <form id="legacy-migrate-form">
+    <input type="hidden" id="mig-id" name="id">
+    <input type="hidden" id="mig-subject-id" name="subjectId">
+    <div class="modal-body">
+      <p id="mig-desc" style="margin:0;font-size:12.5px;"></p>
+      <label>Target category
+        <select id="mig-category-id" name="categoryId" required></select>
+      </label>
+      <div class="form-row">
+        <label>Obtained score
+          <input type="number" id="mig-obtained" name="obtainedScore" min="0" step="any" required>
+        </label>
+        <label>Max score
+          <input type="number" id="mig-max" name="maxScore" min="0.01" step="any" required value="100">
+        </label>
+      </div>
+      <label class="checkbox">
+        <input type="checkbox" id="mig-confirm" name="confirm" required>
+        <span>I confirm migrating this historical assessment into the selected category.</span>
+      </label>
+      <p class="form-status" id="mig-status" role="status"></p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="button outline" data-close>Cancel</button>
+      <button type="submit" class="button">Migrate Assessment</button>
+    </div>
+  </form>
+</dialog>
+
+<script id="gradebook-data" type="application/json">{{ gradebook|tojson }}</script>
+<script type="module" src="/static/js/grades.js" defer></script>

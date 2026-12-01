@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="rORCskBcYbI8xedPQhoCeD6vMQlM12d62l6aEiQt">
+
+    <title>HEIDA - CHED One Touch - Higher Education Institution Data Analytics</title>
+
+    <link rel="preload" as="style" href="/build/assets/app-CavYdmBh.css" /><link rel="modulepreload" href="/build/assets/app-DMsN-rLE.js" /><link rel="stylesheet" href="/build/assets/app-CavYdmBh.css" data-navigate-track="reload" /><script type="module" src="/build/assets/app-DMsN-rLE.js" data-navigate-track="reload"></script>    <!-- Livewire Styles --><style >[wire\:loading][wire\:loading], [wire\:loading\.delay][wire\:loading\.delay], [wire\:loading\.inline-block][wire\:loading\.inline-block], [wire\:loading\.inline][wire\:loading\.inline], [wire\:loading\.block][wire\:loading\.block], [wire\:loading\.flex][wire\:loading\.flex], [wire\:loading\.table][wire\:loading\.table], [wire\:loading\.grid][wire\:loading\.grid], [wire\:loading\.inline-flex][wire\:loading\.inline-flex] {display: none;}[wire\:loading\.delay\.none][wire\:loading\.delay\.none], [wire\:loading\.delay\.shortest][wire\:loading\.delay\.shortest], [wire\:loading\.delay\.shorter][wire\:loading\.delay\.shorter], [wire\:loading\.delay\.short][wire\:loading\.delay\.short], [wire\:loading\.delay\.default][wire\:loading\.delay\.default], [wire\:loading\.delay\.long][wire\:loading\.delay\.long], [wire\:loading\.delay\.longer][wire\:loading\.delay\.longer], [wire\:loading\.delay\.longest][wire\:loading\.delay\.longest] {display: none;}[wire\:offline][wire\:offline] {display: none;}[wire\:dirty]:not(textarea):not(input):not(select) {display: none;}:root {--livewire-progress-bar-color: #2299dd;}[x-cloak="x-cloak"],[x-cloak=""] {display: none !important;}[wire\:cloak="wire:cloak"],[wire\:cloak=""] {display: none !important;}dialog#livewire-error::backdrop {background-color: rgba(0, 0, 0, .6);}</style>
+</head>
+
+<body class="antialiased">
+    <div class="min-h-screen">
+        <div wire:snapshot="{&quot;data&quot;:{&quot;regions&quot;:[null,{&quot;keys&quot;:[19,14,17,13,18,1,2,3,4,9,5,6,7,8,10,11,12,16],&quot;class&quot;:&quot;Illuminate\\Database\\Eloquent\\Collection&quot;,&quot;modelClass&quot;:&quot;App\\Models\\Region&quot;,&quot;s&quot;:&quot;elcln&quot;}],&quot;selectedRegionId&quot;:&quot;10&quot;,&quot;selectedProvinceId&quot;:null,&quot;selectedCityMunicipalityId&quot;:null,&quot;selectedTypeId&quot;:null,&quot;selectedProgramIds&quot;:[[],{&quot;s&quot;:&quot;arr&quot;}],&quot;search&quot;:&quot;&quot;,&quot;programSearch&quot;:&quot;&quot;,&quot;provinces&quot;:[null,{&quot;keys&quot;:[47,48,49,50,51],&quot;class&quot;:&quot;Illuminate\\Database\\Eloquent\\Collection&quot;,&quot;modelClass&quot;:&quot;App\\Models\\Province&quot;,&quot;s&quot;:&quot;elcln&quot;}],&quot;cityMunicipalities&quot;:[[],{&quot;s&quot;:&quot;arr&quot;}],&quot;types&quot;:[null,{&quot;keys&quot;:[1,2,4,8,7,6],&quot;class&quot;:&quot;Illuminate\\Database\\Eloquent\\Collection&quot;,&quot;modelClass&quot;:&quot;App\\Models\\HeiType&quot;,&quot;s&quot;:&quot;elcln&quot;}],&quot;programOptions&quot;:[[],{&quot;s&quot;:&quot;arr&quot;}],&quot;paginators&quot;:[{&quot;page&quot;:9},{&quot;s&quot;:&quot;arr&quot;}]},&quot;memo&quot;:{&quot;id&quot;:&quot;Pe8QqH0beWg9Y5qM0tAb&quot;,&quot;name&quot;:&quot;public.hei-directory&quot;,&quot;path&quot;:&quot;hei-directory\/10&quot;,&quot;method&quot;:&quot;GET&quot;,&quot;release&quot;:&quot;a-a-a&quot;,&quot;children&quot;:[],&quot;scripts&quot;:[],&quot;assets&quot;:[],&quot;errors&quot;:[],&quot;locale&quot;:&quot;en&quot;},&quot;checksum&quot;:&quot;ab3ada6ea725a81fbe4f14905f311d66209f79bf04bc5eabba4c97085908d557&quot;}" wire:effects="{&quot;url&quot;:{&quot;selectedProvinceId&quot;:{&quot;as&quot;:&quot;selectedProvinceId&quot;,&quot;use&quot;:&quot;push&quot;,&quot;alwaysShow&quot;:false,&quot;except&quot;:&quot;&quot;},&quot;selectedCityMunicipalityId&quot;:{&quot;as&quot;:&quot;selectedCityMunicipalityId&quot;,&quot;use&quot;:&quot;push&quot;,&quot;alwaysShow&quot;:false,&quot;except&quot;:&quot;&quot;},&quot;selectedTypeId&quot;:{&quot;as&quot;:&quot;selectedTypeId&quot;,&quot;use&quot;:&quot;push&quot;,&quot;alwaysShow&quot;:false,&quot;except&quot;:&quot;&quot;},&quot;search&quot;:{&quot;as&quot;:&quot;search&quot;,&quot;use&quot;:&quot;push&quot;,&quot;alwaysShow&quot;:false,&quot;except&quot;:&quot;&quot;},&quot;paginators.page&quot;:{&quot;as&quot;:&quot;page&quot;,&quot;use&quot;:&quot;push&quot;,&quot;alwaysShow&quot;:false,&quot;except&quot;:null}}}" wire:id="Pe8QqH0beWg9Y5qM0tAb" class="min-h-screen bg-[#F1F5F9]">
+    
+    <div class="fixed inset-0 overflow-hidden pointer-events-none -z-10">
+        <div class="absolute -top-[10%] -left-[5%] w-[40%] h-[40%] rounded-full bg-[#0632A0]/5 blur-[120px]"></div>
+        <div class="absolute top-[20%] -right-[10%] w-[35%] h-[35%] rounded-full bg-[#C7102E]/5 blur-[100px]"></div>
+        <div class="absolute -bottom-[10%] left-[20%] w-[50%] h-[50%] rounded-full bg-[#3A81C3]/5 blur-[140px]"></div>
+    </div>
+
+    <div class="relative px-6 isolate pt-14 lg:px-8">
+        
+        <div class="max-w-7xl mx-auto mb-16">
+            <div class="text-center">
+                <div class="inline-flex items-center gap-2 px-3 py-1 mb-6 text-sm font-medium text-blue-700 border border-blue-200 rounded-full bg-blue-50/50 backdrop-blur-sm">
+                    <span class="relative flex w-2 h-2">
+                        <span class="absolute inline-flex w-full h-full bg-blue-400 rounded-full opacity-75 animate-ping"></span>
+                        <span class="relative inline-flex w-2 h-2 bg-blue-500 rounded-full"></span>
+                    </span>
+                    Official HEI Directory
+                </div>
+                <h1 class="text-4xl font-extrabold tracking-tight text-gray-900 sm:text-6xl">
+                    Higher Education <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#0632A0] to-[#3A81C3]">Directory</span>
+                </h1>
+                <p class="max-w-2xl mx-auto mt-6 text-lg leading-8 text-gray-600">
+                    <!--[if BLOCK]><![endif]-->                        Comprehensive list of institutions in <span class="font-semibold text-gray-900">Region X (Northern Mindanao)</span>.
+                        Access contact information, institutional heads, and summaries.
+                    <!--[if ENDBLOCK]><![endif]-->                </p>
+                
+                <div class="flex items-center justify-center gap-6 mt-10">
+                    <a href="/" class="group flex items-center gap-2 text-sm font-semibold leading-6 text-gray-600 hover:text-[#0632A0] transition-colors">
+                        <span class="flex items-center justify-center w-8 h-8 rounded-full bg-gray-100 group-hover:bg-blue-50 transition-colors">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+                        </span>
+                        Back Home
+                    </a>
+                    <!--[if BLOCK]><![endif]-->                        <div class="w-px h-4 bg-blue-100/50"></div>
+                        <a href="https://heida.ched.gov.ph/hei-directory" class="group flex items-center gap-2 text-sm font-semibold leading-6 text-gray-600 hover:text-[#0632A0] transition-colors">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" /></svg>
+                            All Regions
+                        </a>
+                    <!--[if ENDBLOCK]><![endif]-->                </div>
+            </div>
+        </div>
+
+        <div class="max-w-8xl mx-auto pb-24">
+            <!--[if BLOCK]><![endif]-->                
+                
+                
+                <div class="mb-10 p-2 bg-white shadow-[0_4px_20px_rgb(0,0,0,0.02)] border border-blue-50/50 rounded-3xl">
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2">
+                        <div>
+                            <details class="relative">
+                                <summary aria-label="Filter by program" class="flex h-14 cursor-pointer list-none items-center justify-between rounded-2xl px-4 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#0632A0]/20">
+                                    <span>All Programs</span>
+                                    <span aria-hidden="true" class="text-gray-400">▾</span>
+                                </summary>
+                                <div class="absolute left-0 z-30 mt-2 w-[min(28rem,85vw)] rounded-2xl border border-blue-100 bg-white p-3 shadow-lg">
+                                    <input wire:model.live.debounce.300ms="programSearch" type="search" placeholder="Search programs..." aria-label="Search programs"
+                                        class="mb-2 w-full rounded-xl border-gray-200 text-sm focus:border-[#0632A0] focus:ring-[#0632A0]/20">
+                                    <div class="max-h-60 space-y-1 overflow-y-auto">
+                                                                                <!--[if BLOCK]><![endif]-->                                            <p class="px-2 py-3 text-sm text-gray-500">No programs match your search.</p>
+                                        <!--[if ENDBLOCK]><![endif]-->                                    </div>
+                                    <!--[if BLOCK]><![endif]--><!--[if ENDBLOCK]><![endif]-->                                </div>
+                            </details>
+                        </div>
+
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-[#0632A0]">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                            </div>
+                            <select wire:model.live="selectedProvinceId" id="province"
+                                class="block w-full h-14 pl-12 pr-4 bg-transparent border-none rounded-2xl text-sm font-medium focus:ring-2 focus:ring-[#0632A0]/20 transition-all">
+                                <option value="">All Provinces</option>
+                                <!--[if BLOCK]><![endif]-->                                    <option value="47">Bukidnon</option>
+                                                                    <option value="48">Camiguin</option>
+                                                                    <option value="49">Lanao del Norte</option>
+                                                                    <option value="50">Misamis Occidental</option>
+                                                                    <option value="51">Misamis Oriental</option>
+                                <!--[if ENDBLOCK]><![endif]-->                            </select>
+                        </div>
+
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-[#0632A0]">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+                            </div>
+                            <select wire:model.live="selectedTypeId" id="type"
+                                class="block w-full h-14 pl-12 pr-4 bg-transparent border-none rounded-2xl text-sm font-medium focus:ring-2 focus:ring-[#0632A0]/20 transition-all">
+                                <option value="">All Institutional Types</option>
+                                <!--[if BLOCK]><![endif]-->                                    <option value="1">Chartered State College/University (Main)</option>
+                                                                    <option value="2">Chartered State College/University (Satellite Campus)</option>
+                                                                    <option value="4">Local Government College/University</option>
+                                                                    <option value="8">Private Non-Sectarian Non-Stock</option>
+                                                                    <option value="7">Private Non-Sectarian Stock</option>
+                                                                    <option value="6">Private Sectarian Non-Stock</option>
+                                <!--[if ENDBLOCK]><![endif]-->                            </select>
+                        </div>
+
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-[#0632A0]">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                            </div>
+                            <input wire:model.live.debounce.300ms="search" type="text" id="search" placeholder="Search by name..."
+                                class="block w-full h-14 pl-12 pr-4 bg-transparent border-none rounded-2xl text-sm font-medium focus:ring-2 focus:ring-[#0632A0]/20 transition-all">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    
+                    <!--[if BLOCK]><![endif]-->                        <div class="lg:col-span-4 space-y-6">
+                            <div class="p-8 bg-white border border-blue-100/50 rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.04)] transition-all">
+                                <div class="flex items-center gap-3 mb-8">
+                                    <div class="p-2 rounded-xl bg-blue-50 text-[#0632A0]">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+                                    </div>
+                                    <h3 class="text-lg font-bold text-gray-900">Regional Overview</h3>
+                                </div>
+                                <div class="space-y-4">
+                                    <!--[if BLOCK]><![endif]-->                                        <div class="relative group p-4 rounded-2xl border border-blue-50/50 hover:border-blue-100 hover:bg-blue-50/50 transition-all">
+                                            <div class="flex justify-between items-center mb-1">
+                                                <span class="text-sm font-bold text-gray-900">Bukidnon</span>
+                                                <span class="text-xs font-black text-[#0632A0]">34 HEIs</span>
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-x-4 gap-y-1">
+                                                <div class="flex items-center justify-between text-[10px] text-gray-500 uppercase tracking-tighter">
+                                                    <span>SUC Main/Sat</span>
+                                                    <span class="font-bold text-gray-700">15</span>
+                                                </div>
+                                                <div class="flex items-center justify-between text-[10px] text-gray-500 uppercase tracking-tighter">
+                                                    <span>LUCs</span>
+                                                    <span class="font-bold text-gray-700">2</span>
+                                                </div>
+                                                <div class="flex items-center justify-between text-[10px] text-gray-500 uppercase tracking-tighter col-span-2">
+                                                    <span>Private</span>
+                                                    <span class="font-bold text-gray-700">17</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                                                            <div class="relative group p-4 rounded-2xl border border-blue-50/50 hover:border-blue-100 hover:bg-blue-50/50 transition-all">
+                                            <div class="flex justify-between items-center mb-1">
+                                                <span class="text-sm font-bold text-gray-900">Camiguin</span>
+                                                <span class="text-xs font-black text-[#0632A0]">2 HEIs</span>
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-x-4 gap-y-1">
+                                                <div class="flex items-center justify-between text-[10px] text-gray-500 uppercase tracking-tighter">
+                                                    <span>SUC Main/Sat</span>
+                                                    <span class="font-bold text-gray-700">1</span>
+                                                </div>
+                                                <div class="flex items-center justify-between text-[10px] text-gray-500 uppercase tracking-tighter">
+                                                    <span>LUCs</span>
+                                                    <span class="font-bold text-gray-700">0</span>
+                                                </div>
+                                                <div class="flex items-center justify-between text-[10px] text-gray-500 uppercase tracking-tighter col-span-2">
+                                                    <span>Private</span>
+                                                    <span class="font-bold text-gray-700">1</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                                                            <div class="relative group p-4 rounded-2xl border border-blue-50/50 hover:border-blue-100 hover:bg-blue-50/50 transition-all">
+                                            <div class="flex justify-between items-center mb-1">
+                                                <span class="text-sm font-bold text-gray-900">Lanao del Norte</span>
+                                                <span class="text-xs font-black text-[#0632A0]">20 HEIs</span>
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-x-4 gap-y-1">
+                                                <div class="flex items-center justify-between text-[10px] text-gray-500 uppercase tracking-tighter">
+                                                    <span>SUC Main/Sat</span>
+                                                    <span class="font-bold text-gray-700">3</span>
+                                                </div>
+                                                <div class="flex items-center justify-between text-[10px] text-gray-500 uppercase tracking-tighter">
+                                                    <span>LUCs</span>
+                                                    <span class="font-bold text-gray-700">3</span>
+                                                </div>
+                                                <div class="flex items-center justify-between text-[10px] text-gray-500 uppercase tracking-tighter col-span-2">
+                                                    <span>Private</span>
+                                                    <span class="font-bold text-gray-700">14</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                                                            <div class="relative group p-4 rounded-2xl border border-blue-50/50 hover:border-blue-100 hover:bg-blue-50/50 transition-all">
+                                            <div class="flex justify-between items-center mb-1">
+                                                <span class="text-sm font-bold text-gray-900">Misamis Occidental</span>
+                                                <span class="text-xs font-black text-[#0632A0]">18 HEIs</span>
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-x-4 gap-y-1">
+                                                <div class="flex items-center justify-between text-[10px] text-gray-500 uppercase tracking-tighter">
+                                                    <span>SUC Main/Sat</span>
+                                                    <span class="font-bold text-gray-700">3</span>
+                                                </div>
+                                                <div class="flex items-center justify-between text-[10px] text-gray-500 uppercase tracking-tighter">
+                                                    <span>LUCs</span>
+                                                    <span class="font-bold text-gray-700">1</span>
+                                                </div>
+                                                <div class="flex items-center justify-between text-[10px] text-gray-500 uppercase tracking-tighter col-span-2">
+                                                    <span>Private</span>
+                                                    <span class="font-bold text-gray-700">14</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                                                            <div class="relative group p-4 rounded-2xl border border-blue-50/50 hover:border-blue-100 hover:bg-blue-50/50 transition-all">
+                                            <div class="flex justify-between items-center mb-1">
+                                                <span class="text-sm font-bold text-gray-900">Misamis Oriental</span>
+                                                <span class="text-xs font-black text-[#0632A0]">42 HEIs</span>
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-x-4 gap-y-1">
+                                                <div class="flex items-center justify-between text-[10px] text-gray-500 uppercase tracking-tighter">
+                                                    <span>SUC Main/Sat</span>
+                                                    <span class="font-bold text-gray-700">12</span>
+                                                </div>
+                                                <div class="flex items-center justify-between text-[10px] text-gray-500 uppercase tracking-tighter">
+                                                    <span>LUCs</span>
+                                                    <span class="font-bold text-gray-700">7</span>
+                                                </div>
+                                                <div class="flex items-center justify-between text-[10px] text-gray-500 uppercase tracking-tighter col-span-2">
+                                                    <span>Private</span>
+                                                    <span class="font-bold text-gray-700">23</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    <!--[if ENDBLOCK]><![endif]-->                                </div>
+                            </div>
+                        </div>
+                    <!--[if ENDBLOCK]><![endif]-->
+                    
+                    <div class="lg:col-span-8">
+                        <div class="bg-white border border-blue-100/50 rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.04)] overflow-hidden">
+                            <div class="px-8 py-6 border-b border-blue-50/50 flex flex-wrap justify-between items-center gap-4 bg-gray-50/50 backdrop-blur-sm">
+                                <h3 class="text-xl font-bold text-gray-900">Institution List</h3>
+                                <div class="px-4 py-1.5 bg-blue-100/50 text-[#0632A0] rounded-full text-xs font-bold ring-1 ring-[#0632A0]/10">
+                                    116 Records Found
+                                </div>
+                            </div>
+                            
+                            <div class="overflow-x-auto min-h-[400px]">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="text-xs font-bold text-gray-400 uppercase tracking-wider">
+                                            <th class="px-8 py-5 border-b border-blue-50/50">HEI Name & Code</th>
+                                            <th class="px-6 py-5 border-b border-blue-50/50">Type</th>
+                                            <th class="px-6 py-5 border-b border-blue-50/50">Contact Info</th>
+                                            <th class="px-6 py-5 border-b border-blue-50/50">Address</th>
+                                            <th class="px-8 py-5 border-b border-blue-50/50">Institutional Head</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-blue-50/50">
+                                        <!--[if BLOCK]><![endif]-->                                            <tr class="group hover:bg-[#0632A0]/[0.05] even:bg-gray-50/30 odd:bg-transparent transition-colors">
+                                                <td class="px-8 py-6">
+                                                    <div class="flex flex-col">
+                                                        <span class="text-sm font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors leading-tight">Pilgrim Christian College</span>
+                                                        <span class="mt-1 text-xs font-mono text-gray-400">10067</span>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-6 ring-0">
+                                                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-tight 
+                                                        bg-orange-50 text-orange-600">
+                                                        Private Sectarian Non-Stock
+                                                    </span>
+                                                </td>
+                                                <td class="px-6 py-6">
+                                                    <div class="flex flex-col gap-1">
+                                                        <!--[if BLOCK]><![endif]-->                                                            <a href="mailto:pilgrimchristiancollege@ymail.com" class="inline-flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-800 transition-colors">
+                                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                                                                pilgrimchristiancollege@ymail.com
+                                                            </a>
+                                                        <!--[if ENDBLOCK]><![endif]-->                                                        <!--[if BLOCK]><![endif]-->                                                            <div class="inline-flex items-center gap-1.5 text-[10px] text-gray-500">
+                                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
+                                                                (088) 856-4239; (08822) 724-498
+                                                            </div>
+                                                        <!--[if ENDBLOCK]><![endif]-->                                                        <!--[if BLOCK]><![endif]--><!--[if ENDBLOCK]><![endif]-->                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-6 text-xs text-gray-500 max-w-[200px] leading-relaxed">
+                                                    Cagayan De Oro City, Misamis Oriental
+                                                </td>
+                                                <td class="px-8 py-6">
+                                                    <!--[if BLOCK]><![endif]-->                                                        <span class="text-xs text-gray-300 italic">Not available</span>
+                                                    <!--[if ENDBLOCK]><![endif]-->                                                </td>
+                                            </tr>
+                                                                                    <tr class="group hover:bg-[#0632A0]/[0.05] even:bg-gray-50/30 odd:bg-transparent transition-colors">
+                                                <td class="px-8 py-6">
+                                                    <div class="flex flex-col">
+                                                        <span class="text-sm font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors leading-tight">Quezon Institute of Technology, Inc.</span>
+                                                        <span class="mt-1 text-xs font-mono text-gray-400">10069</span>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-6 ring-0">
+                                                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-tight 
+                                                        bg-orange-50 text-orange-600">
+                                                        Private Non-Sectarian Non-Stock
+                                                    </span>
+                                                </td>
+                                                <td class="px-6 py-6">
+                                                    <div class="flex flex-col gap-1">
+                                                        <!--[if BLOCK]><![endif]-->                                                            <a href="mailto:jp_zonealert@yahoo.com" class="inline-flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-800 transition-colors">
+                                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                                                                jp_zonealert@yahoo.com
+                                                            </a>
+                                                        <!--[if ENDBLOCK]><![endif]-->                                                        <!--[if BLOCK]><![endif]-->                                                            <div class="inline-flex items-center gap-1.5 text-[10px] text-gray-500">
+                                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
+                                                                0917-6430130
+                                                            </div>
+                                                        <!--[if ENDBLOCK]><![endif]-->                                                        <!--[if BLOCK]><![endif]--><!--[if ENDBLOCK]><![endif]-->                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-6 text-xs text-gray-500 max-w-[200px] leading-relaxed">
+                                                    Quezon, Bukidnon
+                                                </td>
+                                                <td class="px-8 py-6">
+                                                    <!--[if BLOCK]><![endif]-->                                                        <span class="text-xs text-gray-300 italic">Not available</span>
+                                                    <!--[if ENDBLOCK]><![endif]-->                                                </td>
+                                            </tr>
+                                                                                    <tr class="group hover:bg-[#0632A0]/[0.05] even:bg-gray-50/30 odd:bg-transparent transition-colors">
+                                                <td class="px-8 py-6">
+                                                    <div class="flex flex-col">
+                                                        <span class="text-sm font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors leading-tight">Roman C. Villalon Memorial Colleges Foundation, Inc.</span>
+                                                        <span class="mt-1 text-xs font-mono text-gray-400">10104</span>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-6 ring-0">
+                                                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-tight 
+                                                        bg-orange-50 text-orange-600">
+                                                        Private Non-Sectarian Non-Stock
+                                                    </span>
+                                                </td>
+                                                <td class="px-6 py-6">
+                                                    <div class="flex flex-col gap-1">
+                                                        <!--[if BLOCK]><![endif]-->                                                            <a href="mailto:romanvillalon@gmail.com" class="inline-flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-800 transition-colors">
+                                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                                                                romanvillalon@gmail.com
+                                                            </a>
+                                                        <!--[if ENDBLOCK]><![endif]-->                                                        <!--[if BLOCK]><![endif]-->                                                            <div class="inline-flex items-center gap-1.5 text-[10px] text-gray-500">
+                                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
+                                                                (088) 357-1434; 0905-2760154
+                                                            </div>
+                                                        <!--[if ENDBLOCK]><![endif]-->                                                        <!--[if BLOCK]><![endif]--><!--[if ENDBLOCK]><![endif]-->                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-6 text-xs text-gray-500 max-w-[200px] leading-relaxed">
+                                                    Kibawe, Bukidnon
+                                                </td>
+                                                <td class="px-8 py-6">
+                                                    <!--[if BLOCK]><![endif]-->                                                        <span class="text-xs text-gray-300 italic">Not available</span>
+                                                    <!--[if ENDBLOCK]><![endif]-->                                                </td>
+                                            </tr>
+                                                                                    <tr class="group hover:bg-[#0632A0]/[0.05] even:bg-gray-50/30 odd:bg-transparent transition-colors">
+                                                <td class="px-8 py-6">
+                                                    <div class="flex flex-col">
+                                                        <span class="text-sm font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors leading-tight">Sacred Heart College of Calamba, Inc.</span>
+                                                        <span class="mt-1 text-xs font-mono text-gray-400">10070</span>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-6 ring-0">
+                                                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-tight 
+                                                        bg-orange-50 text-orange-600">
+                                                        Private Sectarian Non-Stock
+                                                    </span>
+                                                </td>
+                                                <td class="px-6 py-6">
+                                                    <div class="flex flex-col gap-1">
+                                                        <!--[if BLOCK]><![endif]-->                                                            <a href="mailto:sacredheartcollegeinc_calamba@yahoo.com" class="inline-flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-800 transition-colors">
+                                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                                                                sacredheartcollegeinc_calamba@yahoo.com
+                                                            </a>
+                                                        <!--[if ENDBLOCK]><![endif]-->                                                        <!--[if BLOCK]><![endif]-->                                                            <div class="inline-flex items-center gap-1.5 text-[10px] text-gray-500">
+                                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
+                                                                (088) 271-3372; (088) 564-8138
+                                                            </div>
+                                                        <!--[if ENDBLOCK]><![endif]-->                                                        <!--[if BLOCK]><![endif]--><!--[if ENDBLOCK]><![endif]-->                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-6 text-xs text-gray-500 max-w-[200px] leading-relaxed">
+                                                    Calamba, Misamis Occidental
+                                                </td>
+                                                <td class="px-8 py-6">
+                                                    <!--[if BLOCK]><![endif]-->                                                        <span class="text-xs text-gray-300 italic">Not available</span>
+                                                    <!--[if ENDBLOCK]><![endif]-->                                                </td>
+                                            </tr>
+                                                                                    <tr class="group hover:bg-[#0632A0]/[0.05] even:bg-gray-50/30 odd:bg-transparent transition-colors">
+                                                <td class="px-8 py-6">
+                                                    <div class="flex flex-col">
+                                                        <span class="text-sm font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors leading-tight">Salay Community College</span>
+                                                        <span class="mt-1 text-xs font-mono text-gray-400">10129</span>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-6 ring-0">
+                                                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-tight 
+                                                        bg-green-50 text-green-600">
+                                                        Local Government College/University
+                                                    </span>
+                                                </td>
+                                                <td class="px-6 py-6">
+                                                    <div class="flex flex-col gap-1">
+                                                        <!--[if BLOCK]><![endif]-->                                                            <a href="mailto:salayscas@gmail.com" class="inline-flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-800 transition-colors">
+                                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                                                                salayscas@gmail.com
+                                                            </a>
+                                                        <!--[if ENDBLOCK]><![endif]-->                                                        <!--[if BLOCK]><![endif]-->                                                            <div class="inline-flex items-center gap-1.5 text-[10px] text-gray-500">
+                                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
+                                                                0917-7092134; 0906-9265611
+                                                            </div>
+                                                        <!--[if ENDBLOCK]><![endif]-->                                                        <!--[if BLOCK]><![endif]--><!--[if ENDBLOCK]><![endif]-->                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-6 text-xs text-gray-500 max-w-[200px] leading-relaxed">
+                                                    Salay, Misamis Oriental
+                                                </td>
+                                                <td class="px-8 py-6">
+                                                    <!--[if BLOCK]><![endif]-->                                                        <span class="text-xs text-gray-300 italic">Not available</span>
+                                                    <!--[if ENDBLOCK]><![endif]-->                                                </td>
+                                            </tr>
+                                                                                    <tr class="group hover:bg-[#0632A0]/[0.05] even:bg-gray-50/30 odd:bg-transparent transition-colors">
+                                                <td class="px-8 py-6">
+                                                    <div class="flex flex-col">
+                                                        <span class="text-sm font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors leading-tight">San Agustin Institute of Technology</span>
+                                                        <span class="mt-1 text-xs font-mono text-gray-400">10077</span>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-6 ring-0">
+                                                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-tight 
+                                                        bg-orange-50 text-orange-600">
+                                                        Private Sectarian Non-Stock
+                                                    </span>
+                                                </td>
+                                                <td class="px-6 py-6">
+                                                    <div class="flex flex-col gap-1">
+                                                        <!--[if BLOCK]><![endif]-->                                                            <a href="mailto:saitcollegeregistrar@gmail.com" class="inline-flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-800 transition-colors">
+                                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                                                                saitcollegeregistrar@gmail.com
+                                                            </a>
+                                                        <!--[if ENDBLOCK]><![endif]-->                                                        <!--[if BLOCK]><![endif]-->                                                            <div class="inline-flex items-center gap-1.5 text-[10px] text-gray-500">
+                                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
+                                                                (088) 828-1499; (088) 828-6058
+                                                            </div>
+                                                        <!--[if ENDBLOCK]><![endif]-->                                                        <!--[if BLOCK]><![endif]--><!--[if ENDBLOCK]><![endif]-->                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-6 text-xs text-gray-500 max-w-[200px] leading-relaxed">
+                                                    Valencia City, Bukidnon
+                                                </td>
+                                                <td class="px-8 py-6">
+                                                    <!--[if BLOCK]><![endif]-->                                                        <span class="text-xs text-gray-300 italic">Not available</span>
+                                                    <!--[if ENDBLOCK]><![endif]-->                                                </td>
+                                            </tr>
+                                                                                    <tr class="group hover:bg-[#0632A0]/[0.05] even:bg-gray-50/30 odd:bg-transparent transition-colors">
+                                                <td class="px-8 py-6">
+                                                    <div class="flex flex-col">
+                                                        <span class="text-sm font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors leading-tight">San Isidro College</span>
+                                                        <span class="mt-1 text-xs font-mono text-gray-400">10079</span>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-6 ring-0">
+                                                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-tight 
+                                                        bg-orange-50 text-orange-600">
+                                                        Private Sectarian Non-Stock
+                                                    </span>
+                                                </td>
+                                                <td class="px-6 py-6">
+                                                    <div class="flex flex-col gap-1">
+                                                        <!--[if BLOCK]><![endif]-->                                                            <a href="mailto:info@sic.edu.ph" class="inline-flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-800 transition-colors">
+                                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                                                                info@sic.edu.ph
+                                                            </a>
+                                                        <!--[if ENDBLOCK]><![endif]-->                                                        <!--[if BLOCK]><![endif]-->                                                            <div class="inline-flex items-center gap-1.5 text-[10px] text-gray-500">
+                                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
+                                                                (088) 221-2368; (088) 221-2440
+                                                            </div>
+                                                        <!--[if ENDBLOCK]><![endif]-->                                                        <!--[if BLOCK]><![endif]--><!--[if ENDBLOCK]><![endif]-->                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-6 text-xs text-gray-500 max-w-[200px] leading-relaxed">
+                                                    Malaybalay City, Bukidnon
+                                                </td>
+                                                <td class="px-8 py-6">
+                                                    <!--[if BLOCK]><![endif]-->                                                        <span class="text-xs text-gray-300 italic">Not available</span>
+                                                    <!--[if ENDBLOCK]><![endif]-->                                                </td>
+                                            </tr>
+                                                                                    <tr class="group hover:bg-[#0632A0]/[0.05] even:bg-gray-50/30 odd:bg-transparent transition-colors">
+                                                <td class="px-8 py-6">
+                                                    <div class="flex flex-col">
+                                                        <span class="text-sm font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors leading-tight">Santa Monica Institute of Technology</span>
+                                                        <span class="mt-1 text-xs font-mono text-gray-400">12063</span>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-6 ring-0">
+                                                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-tight 
+                                                        bg-orange-50 text-orange-600">
+                                                        Private Non-Sectarian Non-Stock
+                                                    </span>
+                                                </td>
+                                                <td class="px-6 py-6">
+                                                    <div class="flex flex-col gap-1">
+                                                        <!--[if BLOCK]><![endif]-->                                                            <a href="mailto:santamonicailigan@ymail.com" class="inline-flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-800 transition-colors">
+                                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                                                                santamonicailigan@ymail.com
+                                                            </a>
+                                                        <!--[if ENDBLOCK]><![endif]-->                                                        <!--[if BLOCK]><![endif]-->                                                            <div class="inline-flex items-center gap-1.5 text-[10px] text-gray-500">
+                                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
+                                                                (063) 221-2678
+                                                            </div>
+                                                        <!--[if ENDBLOCK]><![endif]-->                                                        <!--[if BLOCK]><![endif]--><!--[if ENDBLOCK]><![endif]-->                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-6 text-xs text-gray-500 max-w-[200px] leading-relaxed">
+                                                    Iligan City, Lanao del Norte
+                                                </td>
+                                                <td class="px-8 py-6">
+                                                    <!--[if BLOCK]><![endif]-->                                                        <span class="text-xs text-gray-300 italic">Not available</span>
+                                                    <!--[if ENDBLOCK]><![endif]-->                                                </td>
+                                            </tr>
+                                                                                    <tr class="group hover:bg-[#0632A0]/[0.05] even:bg-gray-50/30 odd:bg-transparent transition-colors">
+                                                <td class="px-8 py-6">
+                                                    <div class="flex flex-col">
+                                                        <span class="text-sm font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors leading-tight">Southern Bukidnon Foundation Academy</span>
+                                                        <span class="mt-1 text-xs font-mono text-gray-400">10081</span>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-6 ring-0">
+                                                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-tight 
+                                                        bg-orange-50 text-orange-600">
+                                                        Private Non-Sectarian Non-Stock
+                                                    </span>
+                                                </td>
+                                                <td class="px-6 py-6">
+                                                    <div class="flex flex-col gap-1">
+                                                        <!--[if BLOCK]><![endif]-->                                                            <a href="mailto:sbfadoncar@yahoo.com" class="inline-flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-800 transition-colors">
+                                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                                                                sbfadoncar@yahoo.com
+                                                            </a>
+                                                        <!--[if ENDBLOCK]><![endif]-->                                                        <!--[if BLOCK]><![endif]-->                                                            <div class="inline-flex items-center gap-1.5 text-[10px] text-gray-500">
+                                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
+                                                                (882) 262-424; 0955-7205567; 0975-6405775
+                                                            </div>
+                                                        <!--[if ENDBLOCK]><![endif]-->                                                        <!--[if BLOCK]><![endif]--><!--[if ENDBLOCK]><![endif]-->                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-6 text-xs text-gray-500 max-w-[200px] leading-relaxed">
+                                                    Don Carlos, Bukidnon
+                                                </td>
+                                                <td class="px-8 py-6">
+                                                    <!--[if BLOCK]><![endif]-->                                                        <span class="text-xs text-gray-300 italic">Not available</span>
+                                                    <!--[if ENDBLOCK]><![endif]-->                                                </td>
+                                            </tr>
+                                                                                    <tr class="group hover:bg-[#0632A0]/[0.05] even:bg-gray-50/30 odd:bg-transparent transition-colors">
+                                                <td class="px-8 py-6">
+                                                    <div class="flex flex-col">
+                                                        <span class="text-sm font-bold text-gray-900 group-hover:text-[#0632A0] transition-colors leading-tight">Southern Capital Colleges</span>
+                                                        <span class="mt-1 text-xs font-mono text-gray-400">10082</span>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-6 ring-0">
+                                                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-tight 
+                                                        bg-orange-50 text-orange-600">
+                                                        Private Non-Sectarian Stock
+                                                    </span>
+                                                </td>
+                                                <td class="px-6 py-6">
+                                                    <div class="flex flex-col gap-1">
+                                                        <!--[if BLOCK]><![endif]-->                                                            <a href="mailto:maron_portal@yahoo.com" class="inline-flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-800 transition-colors">
+                                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                                                                maron_portal@yahoo.com
+                                                            </a>
+                                                        <!--[if ENDBLOCK]><![endif]-->                                                        <!--[if BLOCK]><![endif]-->                                                            <div class="inline-flex items-center gap-1.5 text-[10px] text-gray-500">
+                                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
+                                                                (088) 531-1170
+                                                            </div>
+                                                        <!--[if ENDBLOCK]><![endif]-->                                                        <!--[if BLOCK]><![endif]--><!--[if ENDBLOCK]><![endif]-->                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-6 text-xs text-gray-500 max-w-[200px] leading-relaxed">
+                                                    Oroquieta City, Misamis Occidental
+                                                </td>
+                                                <td class="px-8 py-6">
+                                                    <!--[if BLOCK]><![endif]-->                                                        <span class="text-xs text-gray-300 italic">Not available</span>
+                                                    <!--[if ENDBLOCK]><![endif]-->                                                </td>
+                                            </tr>
+                                        <!--[if ENDBLOCK]><![endif]-->                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <!--[if BLOCK]><![endif]-->                                <div class="px-8 py-6 border-t border-blue-50/50">
+                                    <div>
+    <!--[if BLOCK]><![endif]-->        <nav role="navigation" aria-label="Pagination Navigation" class="flex items-center justify-between">
+            <div class="flex justify-between flex-1 sm:hidden">
+                <span>
+                    <!--[if BLOCK]><![endif]-->                        <button type="button" wire:click="previousPage('page')"
+                            class="relative inline-flex items-center px-4 py-2 text-sm font-bold text-[#0632A0] bg-white border border-blue-100 leading-5 rounded-2xl hover:bg-blue-50 transition ease-in-out duration-150">
+                            &laquo; Previous
+                        </button>
+                    <!--[if ENDBLOCK]><![endif]-->                </span>
+
+                <span>
+                    <!--[if BLOCK]><![endif]-->                        <button type="button" wire:click="nextPage('page')"
+                            class="relative inline-flex items-center px-4 py-2 ml-3 text-sm font-bold text-[#0632A0] bg-white border border-blue-100 leading-5 rounded-2xl hover:bg-blue-50 transition ease-in-out duration-150">
+                            Next &raquo;
+                        </button>
+                    <!--[if ENDBLOCK]><![endif]-->                </span>
+            </div>
+
+            <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                <div>
+                    <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">
+                        <span>Showing</span>
+                        <span class="text-[#0632A0]">81</span>
+                        <span>to</span>
+                        <span class="text-[#0632A0]">90</span>
+                        <span>of</span>
+                        <span class="text-[#0632A0]">116</span>
+                    </p>
+                </div>
+
+                <div>
+                    <span class="relative z-0 inline-flex shadow-sm rounded-2xl overflow-hidden border border-blue-50">
+                        <span>
+                            
+                            <!--[if BLOCK]><![endif]-->                                <button type="button" wire:click="previousPage('page')"
+                                    class="relative inline-flex items-center px-3 py-2 text-sm font-medium text-gray-500 bg-white leading-5 hover:text-[#0632A0] hover:bg-blue-50 transition ease-in-out duration-150"
+                                    aria-label="&amp;laquo; Previous">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd"
+                                            d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                                            clip-rule="evenodd" />
+                                    </svg>
+                                </button>
+                            <!--[if ENDBLOCK]><![endif]-->                        </span>
+
+                        
+                        <!--[if BLOCK]><![endif]-->                            
+                            <!--[if BLOCK]><![endif]--><!--[if ENDBLOCK]><![endif]-->
+                            
+                            <!--[if BLOCK]><![endif]-->                                <!--[if BLOCK]><![endif]-->                                    <span wire:key="paginator-page-page1">
+                                        <!--[if BLOCK]><![endif]-->                                            <button type="button" wire:click="gotoPage(1, 'page')"
+                                                class="relative inline-flex items-center px-4 py-2 -ml-px text-sm font-medium text-gray-500 bg-white leading-5 hover:text-[#0632A0] hover:bg-blue-50 transition ease-in-out duration-150"
+                                                aria-label="Go to page 1">
+                                                1
+                                            </button>
+                                        <!--[if ENDBLOCK]><![endif]-->                                    </span>
+                                                                    <span wire:key="paginator-page-page2">
+                                        <!--[if BLOCK]><![endif]-->                                            <button type="button" wire:click="gotoPage(2, 'page')"
+                                                class="relative inline-flex items-center px-4 py-2 -ml-px text-sm font-medium text-gray-500 bg-white leading-5 hover:text-[#0632A0] hover:bg-blue-50 transition ease-in-out duration-150"
+                                                aria-label="Go to page 2">
+                                                2
+                                            </button>
+                                        <!--[if ENDBLOCK]><![endif]-->                                    </span>
+                                                                    <span wire:key="paginator-page-page3">
+                                        <!--[if BLOCK]><![endif]-->                                            <button type="button" wire:click="gotoPage(3, 'page')"
+                                                class="relative inline-flex items-center px-4 py-2 -ml-px text-sm font-medium text-gray-500 bg-white leading-5 hover:text-[#0632A0] hover:bg-blue-50 transition ease-in-out duration-150"
+                                                aria-label="Go to page 3">
+                                                3
+                                            </button>
+                                        <!--[if ENDBLOCK]><![endif]-->                                    </span>
+                                                                    <span wire:key="paginator-page-page4">
+                                        <!--[if BLOCK]><![endif]-->                                            <button type="button" wire:click="gotoPage(4, 'page')"
+                                                class="relative inline-flex items-center px-4 py-2 -ml-px text-sm font-medium text-gray-500 bg-white leading-5 hover:text-[#0632A0] hover:bg-blue-50 transition ease-in-out duration-150"
+                                                aria-label="Go to page 4">
+                                                4
+                                            </button>
+                                        <!--[if ENDBLOCK]><![endif]-->                                    </span>
+                                                                    <span wire:key="paginator-page-page5">
+                                        <!--[if BLOCK]><![endif]-->                                            <button type="button" wire:click="gotoPage(5, 'page')"
+                                                class="relative inline-flex items-center px-4 py-2 -ml-px text-sm font-medium text-gray-500 bg-white leading-5 hover:text-[#0632A0] hover:bg-blue-50 transition ease-in-out duration-150"
+                                                aria-label="Go to page 5">
+                                                5
+                                            </button>
+                                        <!--[if ENDBLOCK]><![endif]-->                                    </span>
+                                                                    <span wire:key="paginator-page-page6">
+                                        <!--[if BLOCK]><![endif]-->                                            <button type="button" wire:click="gotoPage(6, 'page')"
+                                                class="relative inline-flex items-center px-4 py-2 -ml-px text-sm font-medium text-gray-500 bg-white leading-5 hover:text-[#0632A0] hover:bg-blue-50 transition ease-in-out duration-150"
+                                                aria-label="Go to page 6">
+                                                6
+                                            </button>
+                                        <!--[if ENDBLOCK]><![endif]-->                                    </span>
+                                                                    <span wire:key="paginator-page-page7">
+                                        <!--[if BLOCK]><![endif]-->                                            <button type="button" wire:click="gotoPage(7, 'page')"
+                                                class="relative inline-flex items-center px-4 py-2 -ml-px text-sm font-medium text-gray-500 bg-white leading-5 hover:text-[#0632A0] hover:bg-blue-50 transition ease-in-out duration-150"
+                                                aria-label="Go to page 7">
+                                                7
+                                            </button>
+                                        <!--[if ENDBLOCK]><![endif]-->                                    </span>
+                                                                    <span wire:key="paginator-page-page8">
+                                        <!--[if BLOCK]><![endif]-->                                            <button type="button" wire:click="gotoPage(8, 'page')"
+                                                class="relative inline-flex items-center px-4 py-2 -ml-px text-sm font-medium text-gray-500 bg-white leading-5 hover:text-[#0632A0] hover:bg-blue-50 transition ease-in-out duration-150"
+                                                aria-label="Go to page 8">
+                                                8
+                                            </button>
+                                        <!--[if ENDBLOCK]><![endif]-->                                    </span>
+                                                                    <span wire:key="paginator-page-page9">
+                                        <!--[if BLOCK]><![endif]-->                                            <span aria-current="page">
+                                                <span
+                                                    class="relative inline-flex items-center px-4 py-2 -ml-px text-sm font-black text-white bg-[#0632A0] cursor-default leading-5">9</span>
+                                            </span>
+                                        <!--[if ENDBLOCK]><![endif]-->                                    </span>
+                                                                    <span wire:key="paginator-page-page10">
+                                        <!--[if BLOCK]><![endif]-->                                            <button type="button" wire:click="gotoPage(10, 'page')"
+                                                class="relative inline-flex items-center px-4 py-2 -ml-px text-sm font-medium text-gray-500 bg-white leading-5 hover:text-[#0632A0] hover:bg-blue-50 transition ease-in-out duration-150"
+                                                aria-label="Go to page 10">
+                                                10
+                                            </button>
+                                        <!--[if ENDBLOCK]><![endif]-->                                    </span>
+                                                                    <span wire:key="paginator-page-page11">
+                                        <!--[if BLOCK]><![endif]-->                                            <button type="button" wire:click="gotoPage(11, 'page')"
+                                                class="relative inline-flex items-center px-4 py-2 -ml-px text-sm font-medium text-gray-500 bg-white leading-5 hover:text-[#0632A0] hover:bg-blue-50 transition ease-in-out duration-150"
+                                                aria-label="Go to page 11">
+                                                11
+                                            </button>
+                                        <!--[if ENDBLOCK]><![endif]-->                                    </span>
+                                                                    <span wire:key="paginator-page-page12">
+                                        <!--[if BLOCK]><![endif]-->                                            <button type="button" wire:click="gotoPage(12, 'page')"
+                                                class="relative inline-flex items-center px-4 py-2 -ml-px text-sm font-medium text-gray-500 bg-white leading-5 hover:text-[#0632A0] hover:bg-blue-50 transition ease-in-out duration-150"
+                                                aria-label="Go to page 12">
+                                                12
+                                            </button>
+                                        <!--[if ENDBLOCK]><![endif]-->                                    </span>
+                                <!--[if ENDBLOCK]><![endif]-->                            <!--[if ENDBLOCK]><![endif]-->                        <!--[if ENDBLOCK]><![endif]-->
+                        <span>
+                            
+                            <!--[if BLOCK]><![endif]-->                                <button type="button" wire:click="nextPage('page')"
+                                    class="relative inline-flex items-center px-3 py-2 -ml-px text-sm font-medium text-gray-500 bg-white leading-5 hover:text-[#0632A0] hover:bg-blue-50 transition ease-in-out duration-150"
+                                    aria-label="Next &amp;raquo;">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd"
+                                            d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                                            clip-rule="evenodd" />
+                                    </svg>
+                                </button>
+                            <!--[if ENDBLOCK]><![endif]-->                        </span>
+                    </span>
+                </div>
+            </div>
+        </nav>
+    <!--[if ENDBLOCK]><![endif]--></div>
+                                </div>
+                            <!--[if ENDBLOCK]><![endif]-->                        </div>
+                    </div>
+                </div>
+            <!--[if ENDBLOCK]><![endif]-->        </div>
+    </div>
+</div>
+    </div>
+
+    <script src="/livewire/livewire.min.js?id=dfa5f5ee"   data-csrf="rORCskBcYbI8xedPQhoCeD6vMQlM12d62l6aEiQt" data-update-uri="/livewire/update" data-navigate-once="true"></script>
+</body>
+
+</html>

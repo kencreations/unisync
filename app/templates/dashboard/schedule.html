@@ -1,0 +1,186 @@
+{% import 'components/forms.html' as f %}
+{% set use_24h = profile.get('time_format') == '24h' %}
+{% set days_list = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] %}
+{% set today_day = today.strftime('%A') %}
+{% set today_iso = today.strftime('%Y-%m-%d') %}
+
+<div class="schedule-toolbar-bar">
+  <div class="schedule-view-toggle" role="tablist" aria-label="Schedule view">
+    <button type="button" class="fin-tab active" data-sched-view="agenda" id="sched-tab-agenda">Daily Agenda</button>
+    <button type="button" class="fin-tab" data-sched-view="week" id="sched-tab-week">Week Grid</button>
+  </div>
+  <div class="add-menu-wrap">
+    <button type="button" class="button small" id="sched-add-toggle" aria-expanded="false">+ Add ▾</button>
+    <div class="add-menu-pop" id="sched-add-menu" hidden>
+      <button type="button" data-open="class-modal">+ Add Class</button>
+      <button type="button" data-open="event-modal">+ Add Personal Event</button>
+      <button type="button" data-open="subject-modal">+ Add Subject</button>
+      <button type="button" data-open="import-modal">⇪ Import Schedule</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile-first 7-Day Date Selector & Daily Agenda -->
+<section class="mobile-agenda-shell" id="sched-agenda-panel">
+  <div class="day-strip" role="tablist" aria-label="Select day of week">
+    {% for dname in days_list %}
+      {% set dcount = (data.classSessions|selectattr('dayOfWeek','equalto',dname)|list)|length %}
+      <button type="button"
+              class="day-chip {{ 'active' if dname == today_day }} {{ 'is-today' if dname == today_day }}"
+              data-day="{{ dname }}"
+              role="tab"
+              aria-selected="{{ 'true' if dname == today_day else 'false' }}">
+        <span class="dc-abbr">{{ dname[:3] }}</span>
+        <span class="dc-dot">{{ dcount if dcount else '·' }}</span>
+      </button>
+    {% endfor %}
+  </div>
+
+  <div class="agenda-day-header">
+    <strong id="agenda-day-title">{{ today_day }}</strong>
+    <span class="muted" id="agenda-day-sub">{{ today.strftime('%b %d, %Y') }}</span>
+  </div>
+
+  <div class="agenda-list" id="agenda-list">
+    {% for item in data.classSessions %}
+      <article class="agenda-card js-open-class-detail"
+               data-day="{{ item.dayOfWeek }}"
+               data-id="{{ item.id }}"
+               data-subject="{{ item.subjectCode ~ ' - ' ~ item.subjectName if item.subjectCode else item.subjectName }}"
+               data-time="{{ item.startTime|ampm(use_24h) }} – {{ item.endTime|ampm(use_24h) }}"
+               data-room="{{ item.room or 'TBA' }}"
+               data-type="{{ item.sessionType or 'Class' }}"
+               data-instructor="{{ item.instructor or '' }}"
+               style="border-left:4px solid {{ item.color or '#6654a4' }};"
+               {{ 'hidden' if item.dayOfWeek != today_day }}>
+        <div class="agenda-time">{{ item.startTime|ampm(use_24h) }}<small>{{ item.endTime|ampm(use_24h) }}</small></div>
+        <div class="agenda-body">
+          <div class="agenda-badges">
+            {% if item.subjectCode %}<span class="pill">{{ item.subjectCode }}</span>{% endif %}
+            {% if item.sessionType %}<span class="pill mint">{{ item.sessionType }}</span>{% endif %}
+            {% if item.room and 'online' in item.room|lower %}<span class="pill mint">Online</span>{% endif %}
+          </div>
+          <strong>{{ item.subjectName }}</strong>
+          <small class="muted">{{ item.room or 'Room TBA' }}{% if item.instructor %} · Prof. {{ item.instructor }}{% endif %}</small>
+        </div>
+        <span class="agenda-chev">›</span>
+      </article>
+    {% endfor %}
+    {% for ev in data.personalEvents %}
+      {% set ev_day = ev.date %}
+      <article class="agenda-card is-personal" data-event-date="{{ ev_day }}" hidden>
+        <div class="agenda-time">{{ ev.startTime|ampm(use_24h) }}<small>{{ ev.endTime|ampm(use_24h) }}</small></div>
+        <div class="agenda-body">
+          <span class="pill mint">Personal Event</span>
+          <strong>{{ ev.title }}</strong>
+          <small class="muted">{{ ev.date }}</small>
+        </div>
+      </article>
+    {% endfor %}
+    <div class="empty" id="agenda-empty" style="padding:20px;" hidden>
+      <p class="muted" style="margin:0;">No classes scheduled for this day.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Desktop Weekly Calendar (and optional Week Grid on mobile) -->
+<div id="sched-week-panel" class="sched-week-panel">
+  {% include 'components/weekly_calendar.html' %}
+</div>
+
+<!-- Class Detail Sheet (tap any class card in Daily Agenda) -->
+<dialog id="class-detail-modal" class="modal modal-sm" aria-labelledby="cd-title">
+  <div class="modal-header">
+    <div class="modal-header-text">
+      <h3 id="cd-title">Class Details</h3>
+      <p id="cd-sub">Schedule information</p>
+    </div>
+    <button type="button" class="modal-close-btn" data-close aria-label="Close">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="notice" style="margin:0;display:flex;flex-direction:column;gap:6px;">
+      <div><strong>Time:</strong> <span id="cd-time"></span></div>
+      <div><strong>Room:</strong> <span id="cd-room"></span></div>
+      <div><strong>Type:</strong> <span id="cd-type"></span></div>
+      <div id="cd-inst-row" hidden><strong>Instructor:</strong> <span id="cd-inst"></span></div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="button outline small" id="cd-edit-btn">Edit Class</button>
+    <button type="button" class="button outline small" id="cd-archive-btn" style="color:#991b1b;">Archive</button>
+  </div>
+</dialog>
+
+<!-- Desktop-only Class Meetings & Collapsible Manage Subjects -->
+<section class="card desktop-only-card"><h3>Class meetings</h3><div class="record-list">{% for item in data.classSessions %}<article class="record-row"><div><strong>{{ item.subjectName }}</strong><p>{{ item.dayOfWeek }} · {{ item.startTime|ampm(use_24h) }} – {{ item.endTime|ampm(use_24h) }} · {{ item.room }}</p></div><div>{{ f.edit('classSessions',item.id,'class-modal') }}{{ f.archive('classSessions',item.id) }}</div></article>{% else %}<p>No class meetings yet. Import a schedule or add a class.</p>{% endfor %}</div></section>
+<details class="card" style="padding:14px 18px;">
+  <summary style="font-weight:700;cursor:pointer;">Manage Subjects ({{ data.subjects|length }}) &amp; Personal Events ({{ data.personalEvents|length }})</summary>
+  <div style="margin-top:12px;">
+    <h4>Subjects</h4>
+    {% for item in data.subjects %}<article class="record-row"><div><strong>{{ item.subjectCode }} {{ item.subjectName }}</strong><p>{{ item.instructor }}</p></div><div>{{ f.edit('subjects',item.id,'subject-modal') }}{{ f.archive('subjects',item.id) }}</div></article>{% else %}<p>No subjects yet.</p>{% endfor %}
+    <h4 style="margin-top:14px;">Personal events</h4>
+    {% for event in data.personalEvents|sort(attribute='date') %}<article class="record-row"><div><span class="pill mint">Personal</span> <strong>{{ event.title }}</strong><p>{{ event.date }} · {{ event.startTime|ampm(use_24h) }} – {{ event.endTime|ampm(use_24h) }}</p></div><div>{{ f.edit('personalEvents',event.id,'event-modal') }}{{ f.archive('personalEvents',event.id) }}</div></article>{% else %}<p class="muted">No personal events.</p>{% endfor %}
+  </div>
+</details>
+{% call f.dialog('subject-modal','Subject details','classes') %}{{ f.input('subjectCode','Subject code',required=false) }}{{ f.input('subjectName','Subject name') }}{{ f.input('instructor','Instructor',required=false) }}{{ f.input('color','Color','color','#6654a4') }}{% endcall %}
+{% call f.dialog('class-modal','Class meeting','classes') %}{{ f.subjects(data.subjects) }}{{ f.input('subjectName','Subject name') }}{{ f.input('subjectCode','Subject code',required=false) }}{{ f.select('dayOfWeek','Day', [('Monday','Monday'),('Tuesday','Tuesday'),('Wednesday','Wednesday'),('Thursday','Thursday'),('Friday','Friday'),('Saturday','Saturday'),('Sunday','Sunday')]) }}<div class="form-row">{{ f.input('startTime','Starts','time') }}{{ f.input('endTime','Ends','time') }}</div>{{ f.input('room','Room',required=false) }}{{ f.input('section','Section',required=false) }}{{ f.input('sessionType','Lecture / laboratory',required=false) }}{{ f.input('color','Color','color','#6654a4') }}{% endcall %}
+<dialog id="import-modal" class="modal modal-xl"><header class="modal-header"><h3>Import and review schedule</h3><button class="text-button" type="button" data-close>×</button></header><div class="modal-body"><label>Schedule document<input id="import-file" type="file" accept=".pdf,.png,.jpg,.jpeg"></label><button type="button" class="button outline" id="extract-schedule">Extract schedule</button><p id="import-status" role="status"></p><div id="import-rows"></div></div><footer class="modal-footer"><button type="button" class="button outline" id="add-import-row">Add missing class</button><button type="button" class="button" id="save-import">Confirm schedule</button></footer></dialog>
+{% call f.dialog('event-modal','Personal event','personal-events') %}{{ f.input('title','Event title') }}{{ f.input('date','Event date','date') }}<div class="form-row">{{ f.input('startTime','Event start','time') }}{{ f.input('endTime','Event end','time') }}</div><label>Description<textarea name="description" maxlength="4000"></textarea></label>{% endcall %}
+<script type="module">
+const dayChips=document.querySelectorAll('.day-chip');
+const agendaCards=document.querySelectorAll('.agenda-card[data-day]');
+const agendaEmpty=document.querySelector('#agenda-empty');
+const dayTitle=document.querySelector('#agenda-day-title');
+function selectDay(day){
+  dayChips.forEach(c=>{const on=c.dataset.day===day;c.classList.toggle('active',on);c.setAttribute('aria-selected',String(on));});
+  let shown=0;
+  agendaCards.forEach(card=>{const match=card.dataset.day===day;card.hidden=!match;if(match)shown++;});
+  if(dayTitle)dayTitle.textContent=day;
+  if(agendaEmpty)agendaEmpty.hidden=shown>0;
+}
+dayChips.forEach(c=>c.addEventListener('click',()=>selectDay(c.dataset.day)));
+selectDay(document.querySelector('.day-chip.active')?.dataset.day||'Monday');
+
+const tabAgenda=document.querySelector('#sched-tab-agenda');
+const tabWeek=document.querySelector('#sched-tab-week');
+const pAgenda=document.querySelector('#sched-agenda-panel');
+const pWeek=document.querySelector('#sched-week-panel');
+function setSchedView(v){
+  const isWeek=v==='week';
+  tabAgenda?.classList.toggle('active',!isWeek);
+  tabWeek?.classList.toggle('active',isWeek);
+  if(pAgenda)pAgenda.hidden=isWeek;
+  if(pWeek)pWeek.classList.toggle('is-mobile-visible',isWeek);
+}
+tabAgenda?.addEventListener('click',()=>setSchedView('agenda'));
+tabWeek?.addEventListener('click',()=>setSchedView('week'));
+
+const addBtn=document.querySelector('#sched-add-toggle');
+const addMenu=document.querySelector('#sched-add-menu');
+addBtn?.addEventListener('click',e=>{e.stopPropagation();const open=addMenu.hidden;addMenu.hidden=!open;addBtn.setAttribute('aria-expanded',String(open));});
+document.addEventListener('click',()=>{if(addMenu&&!addMenu.hidden){addMenu.hidden=true;addBtn?.setAttribute('aria-expanded','false');}});
+
+let selectedClassId='';
+document.querySelectorAll('.js-open-class-detail').forEach(card=>{
+  card.addEventListener('click',()=>{
+    selectedClassId=card.dataset.id;
+    document.querySelector('#cd-title').textContent=card.dataset.subject;
+    document.querySelector('#cd-sub').textContent=card.dataset.day;
+    document.querySelector('#cd-time').textContent=card.dataset.time;
+    document.querySelector('#cd-room').textContent=card.dataset.room;
+    document.querySelector('#cd-type').textContent=card.dataset.type;
+    const inst=card.dataset.instructor;
+    document.querySelector('#cd-inst-row').hidden=!inst;
+    document.querySelector('#cd-inst').textContent=inst;
+    document.querySelector('#class-detail-modal')?.showModal();
+  });
+});
+document.querySelector('#cd-edit-btn')?.addEventListener('click',()=>{
+  document.querySelector('#class-detail-modal')?.close();
+  document.querySelector(`[data-edit="classSessions:${selectedClassId}"]`)?.click();
+});
+document.querySelector('#cd-archive-btn')?.addEventListener('click',()=>{
+  document.querySelector('#class-detail-modal')?.close();
+  document.querySelector(`[data-archive="classSessions:${selectedClassId}"]`)?.click();
+});
+</script>

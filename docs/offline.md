@@ -1,0 +1,9 @@
+# Offline and synchronization boundaries
+
+The service worker caches only an explicit static allowlist: base stylesheet, UI JavaScript, logo, and offline fallback. Navigation is network-only with the generic fallback on network failure. Private HTML, auth responses, API payloads, CSRF tokens, and Firebase SDK CDN scripts never enter the service-worker cache. Thus disconnecting does not make Python or Flask run in the browser.
+
+Trusted-device persistence is off by default. Settings lets users opt in; Firestore uses `persistentLocalCache` with `persistentMultipleTabManager`, while the default is memory cache. A task listener reports cache/server metadata. This is an offline foundation, not a full offline data UI: server-rendered forms are not queued and no client write path exists in V1. Rules deny client writes. A future validated client write contract can use Firestore's built-in queue; do not add a redundant custom sync engine.
+
+Logout signs out browser Auth and attempts termination/IndexedDB cleanup. If other tabs or unavailable CDN prevent cleanup, the user receives an explicit instruction to close tabs and clear site data. Persistence is a device-level preference. Never enable it on a shared device. Authentication/session renewal always needs connectivity. The browser SDK is pinned at 11.10.0 and loaded from Google's CDN; a cold offline load cannot import it. Vendoring a reviewed SDK build is a future enhancement.
+
+Validation: visit online until service worker activated; disconnect and reload `/app`; verify generic offline screen, no private page in Cache Storage, static CSS available, form submissions rejected while disconnected, and online reload recovers. With a configured test project and persistence enabled, use an already-open tab to verify listener metadata switches to local cache then synchronized after reconnect. Supported pending-write behavior is a Firebase capability, not a claimed tested V1 UI feature.

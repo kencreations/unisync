@@ -1,0 +1,158 @@
+# Test report — 2026-11-30
+
+## Automated verification
+Latest command: `.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider`.
+**114 passed in 6.86 seconds.** Initial continuation baseline: 109 passed.
+Added regressions cover transaction edit identity and balance reversal, loan due-date preservation, SQLite rollback for invalid loan corrections and cross-user access, stable manual-class retries and metadata preservation, and local authentication/session persistence with Firebase prohibited. Changing a local password invalidates existing sessions.
+
+## Actual browser verification
+Isolated QA app: http://127.0.0.1:5001; database `instance/qa.sqlite3`; Firebase disabled. No production records used.
+- Local signup, mandatory onboarding, real CHED institution autocomplete, Batangas State University / Alangilan Campus selection.
+- Uploaded actual `C:/Users/Ken/Downloads/download.pdf` (same SHA256 as repository fixture).
+- Extracted 18 meetings, 10 identified subjects plus one unresolved Sunday subject. Review correctly requested corrections. In this disposable account, used explicit QA course titles and corrected the unresolved code and first Monday start to 08:15.
+- Confirmed 11 reviewed subjects / 18 meetings, weekly allowance 1000, final setup and dashboard calendar.
+- Created a subject-linked task, edited its title and completed it.
+- Created QA Wallet with opening 1000; expense 125.50 produced 874.50. Browser exposed a transaction edit retry-token bug; fixed and retested: expense 100.25 produced 899.75, removal restored 1000.
+- Created weighted assessment 88 at 100% weight; edited to 90; dashboard displayed 90%.
+- Restarted QA server preserving SQLite and session, then verified corrected ledger. Logged out and back in with local password; dashboard retained reviewed schedule (08:15), balance 1000 and grade 90%.
+
+- Further browser checks: manual class created Sunday 14:00–15:00, edited to 14:15; project created, task linked to project, completed/open subtasks saved and reopened correctly.
+- Responsive task page checked at 1440×900 and 768×1024; task dialog at 390×844. No page-width overflow observed; mobile dialog scrolls with Save/Cancel visible. Temporary viewport override reset.
+
+## Limits and pending verification
+Live Google OAuth, SMTP delivery and legacy Firebase migration require external configuration and were not exercised. Google sign-in remains implemented. Responsive task layouts were checked; all-page responsive certification remains pending. Loan UI, grade/task/class archive and all planner/commute combinations are not yet browser-certified. Backend tests are not substitutes for those checks.
+Disconnected-browser queued sync and native Android app are not implemented. No claim of complete nationwide campus coverage or fully normalized module SQL schema.
+
+## Resume milestone: archive integrity
+Implemented explicit protection for active task dependencies, incomplete project tasks, wallet balances, unsettled wallet loans, linked savings goals and referenced commute locations. Archives retain history and update record timestamps. No schema or production database changes.
+Modified: app/services/archive_service.py (new), app/routes/v2.py, tests/test_archive.py.
+Automated verification: full suite result recorded in TEST_REPORT.md. Browser verification for these new guards remains pending.
+Exact next task: browser-test loan/budget and archive workflows on isolated QA, then implement staged relational integrity migration and configurable grading/personal events. Do not repeat the baseline audit.
+
+## Grading-policy milestone
+Implemented per-subject user-defined passing thresholds and percentage/custom equivalents, with incomplete-weight handling and scale validation. Stored in existing userSettings records; no schema migration or production data alteration. Modified grading_service.py, v2.py, workspace_service.py, grades.html; added test_grading_policy.py.
+Latest full suite: **122 passed in 10.29 seconds** (archive milestone: 116 passed). New policy browser verification is pending. Next: verify policy dialog and persistence in QA, then personal events and relational migration.
+
+## Personal-event implementation checkpoint
+Added owned, dated personal events with create/edit/archive controls on Academic Schedule, Asia/Manila times, class/event overlap rejection and planner exclusion. Existing records schema retained; personalEvents is an additional collection. No production database changes. Added event_service.py and tests/test_events.py; modified schema_service.py, archive_service.py, subject_service.py, workspace_service.py, routes/v2.py and schedule.html.
+Grading browser test passed: 90% maps to user-configured 1.0 / Passing; policy reopened with all bands intact. Event browser verification pending. Latest completed suite before planner/reverse-conflict follow-up: 124 passed; rerun needed for follow-up.
+
+## Staged database-integrity milestone
+Added composite-owner foreign keys for task/project and dependency links, explicit retryable migration, SQLite backup command, count validation and rollback tests on a database copy. JSON remains authoritative during this stage; this is not full normalization. No production migration executed. New files: app/relational.py, scripts/migrate_task_integrity.py, tests/test_relational.py, docs/DATABASE_MIGRATION_STAGE1.md; database.py initializes empty integrity tables and synchronizes opted-in users during atomic writes. Legacy direct mutation compatibility remains a rollout gate.
+
+## Browser and offline implementation checkpoint
+Browser verified personal event create/edit (20:00 then 20:15), loan 300, partial repayment 100, rejection of 201 overpayment, final repayment 200, paid status and wallet restored to 1000. Budget create 500/edit 600/archive verified.
+Implemented opt-in IndexedDB snapshot and durable task/event queue in a separate offline workspace. Added ownership-bound /api/v2/sync-context and /sync, stable operation receipts, version conflicts and read-only offline finance/schedule/grade snapshots. Logout clears local data; account mismatch clears snapshot. No financial mutations allowed offline. New files: sync_service.py, offline.js, offline-workspace.html, test_sync.py; modified v2.py, schema_service.py, dashboard/index.html, dashboard.js, sw.js. Actual disconnected-browser verification is NEXT and is not yet claimed. Start with Save offline workspace, stop isolated QA server, create task, refresh, restart and synchronize; verify SQLite and conflict/account-switch behavior.
+
+## 2026-12-01 offline recovery checkpoint
+Recovered interrupted browser tab 4 with backend stopped and one pending task. Added offline modification of existing task and a personal event; refresh retained all three queued operations and cached records. Reconnection persisted both tasks. Event exposed hidden form ID/version reset bug; fixed reset handling, retained rejected operation, explicitly recreated QA event and removed only superseded disposable operation. Verified SQLite contains exactly one each: QA offline refresh task, QA task edited while disconnected, QA offline appointment recovered. Queue now zero. Service-worker skipWaiting/clients.claim fixed stale shell; disconnected refresh succeeded without clearing storage.
+Changes: offline.js adds reset fix, cross-tab write locks, transient authorization/server retry behavior, logout warning, queue export, broadcast clearing. offline-workspace.html marks financial snapshots potentially outdated. sw.js cache v4; dashboard.js checks pending operations before logout. sync_service.py now requires operation ID. Added API CSRF/ownership/session-expiry and archived/deleted-record tests. Latest full baseline 128 passed in 22.29s; targeted sync tests 4 passed in 0.39s after changes (full rerun pending).
+NEXT: stop QA server again and verify fixed new event + task edit offline, real two-session conflict, backend restart persistence, logout/account-switch clearing. QA server session 49153, localhost5001. No production records changed. Do not repeat initial audit.
+
+## 2026-12-01 offline milestone verified
+Actual two-client conflict test: endpoint5001 stopped; queued task edit and a new event; endpoint5002 (same isolated QA SQLite) saved a newer task version. Offline refresh retained both operations. Reconnecting5001 rejected the stale task with an explicit conflict and retained it; resolving the disposable conflict in favor of the server allowed the event to synchronize. SQLite verified the newer task and event exactly once. New-record reset fix verified during the disconnected event flow. Logout on another5001 tab cleared IndexedDB and immediately removed all cached records from the already-open offline tab (BroadcastChannel). No financial changes queued. Second QA endpoint5002 stopped after test. Primary QA remains session97823.
+Remaining offline caveats: multi-tab queue locks implemented but stress testing pending; pending-change logout confirmation/export implemented but its cancellation flow not yet browser-tested; account-switch and expired-session behavior has API tests but additional browser coverage remains. Offline scope is task title/deadline and event create/edit; finance, grades and schedules are snapshot-only. No native Android claim.
+NEXT: finish staged migration cycle detection and legacy mutation integrity, then planner/commute/archive browser certification. Preserve production database. Full regression rerun after remaining fixes.
+
+## 2026-12-01 Grades module redesign verification
+- **Command**: `.\.venv\Scripts\python.exe -m pytest`
+- **Result**: **138 passed in 9.97s** (including `tests/test_gradebook_v2.py` and `tests/test_grading_policy.py`).
+- **Covered**:
+  - Reusable grading templates (1.00-highest, higher-is-better, percentage, letter, pass/fail, custom; duplicate, default, archive, invalid boundaries).
+  - Exact `Decimal` category weight validation (100% total, decimal weights like `12.5%`, 90%/110% rejection, duplicate name rejection, subject independence).
+  - Raw-score assessment calculation (`45/50 = 90%`), `total_points` (`87%`, `13.05/15`), `equal_weight` (`86.67%`, `13.0/15`), `custom_weighted`, genuine zero scores, ungraded categories, invalid max/over-max score rejection.
+  - Provisional current standing (`86.75%`) vs confirmed final grade, category renaming preservation, category deletion protection with explicit reassignment/archival.
+  - Subject-aware target calculator (achievable, unachievable `>100%`, secured, no remaining weight, scale equivalents), legacy assessment migration with `legacyBackup`, ownership isolation, SQLite persistence across app restart, and `/app` + `/app/grades` rendering.
+- **Browser status**: Pending interactive Chrome walkthrough (Chrome remote debugging not active in current session).
+
+## 2026-12-01 Mobile-first UI & Finance Integrity verification
+- **Command**: `.\.venv\Scripts\python.exe -m pytest`
+- **Result**: **142 passed in 12.48s** (including `tests/test_finance_integrity_v2.py`).
+- **Covered**:
+  - Strict no-negative-wallet policy: negative opening balance, expense/transfer/loan/repayment overdraws, and income deletion driving a wallet negative are all rejected atomically.
+  - Transfer accounting: same-wallet transfers rejected; valid transfers leave total liquid balance unchanged and are excluded from income/expense.
+  - Funded budget allocation: rejects allocations exceeding available unallocated funds, excludes current budget when editing, releases reservations on archive, warns on overspending with explicit override, and tracks actual overspent amounts.
+  - Savings goals (reserved & transfer modes), loan payable/receivable separation, allowance period duplicate guard, account isolation, SQLite rollback, and `/app/finances`, `/app/tasks`, `/app/grades` route rendering with mobile bottom nav.
+- **Browser status**: Pending interactive multi-viewport Chrome QA (1440px, 1366px, 768px, 390px, 360px).
+
+## 2026-12-01 Smart Commute & 12h Time Format verification
+- **Command**: `.\.venv\Scripts\python.exe -m pytest`
+- **Result**: **146 passed in 13.16s** (including `tests/test_smart_commute_v2.py` and updated `tests/test_routes.py`).
+- **Covered**:
+  - Global 12-hour AM/PM formatting (`07:00` -> `7:00 AM`, `12:00` -> `12:00 PM`, `00:00` -> `12:00 AM`, plus `24h` preference).
+  - Chronological class sorting (3:00 PM renders before 5:00 PM on Overview).
+  - Automatic campus resolution (BatStateU Alangilan vs Pablo Borbon, missing coordinates `needs_confirmation`, one-time confirmation), invalid coordinate rejection.
+  - Next-class detection (online classes, cancelled occurrences, late arrival detection, campus vicinity detection), mocked Google Routes API traffic-aware departure (`1:10 PM` for `2:00 PM` class), routing failure stale fallback, notification deduplication, and `/app/commute` redirect.
+- **External API note**: `GOOGLE_MAPS_API_KEY` is not set in local dev environment; live Google Routes API traffic was not exercised against Google servers (mocked in unit tests).
+
+## 2026-12-01 Active Commute Session & Lifecycle verification
+- **Command**: `.\.venv\Scripts\python.exe -m pytest`
+- **Result**: **147 passed in 12.34s** (including `tests/test_smart_commute_v2.py::test_active_commute_session_lifecycle_persistence_and_guards`).
+- **Covered**: Commute session creation in SQLite (`commuteSessions`), duplicate click prevention, invalid occurrence rejection, active session persistence across app restart, active UI rendering (`Commute in progress`, `I've arrived`, `End commute`), location/mode updates, user ownership isolation, arrival completion, invalid double-complete/cancel transitions, and commute cancellation.
+- **External configuration**: `GOOGLE_MAPS_API_KEY` remains unset locally (`Manual estimate (API key unset)` is displayed accurately).
+
+## 2026-12-01 Smart Commute Arrival Confirmation & State Management Regression Run
+- **Command**: `.\.venv\Scripts\python.exe -m pytest`
+- **Result**: **148 passed in 13.55s** (0 failed, 0 skipped).
+- **Added/Updated Coverage (`tests/test_smart_commute_v2.py`)**:
+  - Updated `test_active_commute_session_lifecycle_persistence_and_guards` for `status == 'arrived'` and idempotent duplicate `POST /api/v2/commute/arrive` (`200`, `duplicate: True`).
+  - Added `test_arrival_persistence_same_campus_reuse_undo_accuracy_and_rounding` verifying arrived-state `/app` rendering (`Arrived at Campus` present, `#sc-start-trip` absent), `POST /api/v2/commute/undo-arrival`, `currentClass` in-progress detection, same-campus same-day reuse (`already_at_campus_same_day`), tomorrow's recurring class isolation, different-campus commute requirement, `212m` accuracy guard (`low_accuracy`), and unified `lateByMinutes == abs(arrivalMarginMinutes)` rounding.
+- **Interactive browser QA**: Not executed in this session (Chrome remote debugging / `DevToolsActivePort` not active).
+
+## 2026-12-01 Production PostgreSQL & Vercel Readiness Regression Run
+- **Command**: `.\.venv\Scripts\python.exe -m pytest`
+- **Result**: `155 passed, 1 skipped in 18.32s` (0 failed; `test_live_postgres_store_roundtrip` skipped pending `TEST_DATABASE_URL`).
+- **Added Coverage (`tests/test_postgres_compat.py`)**:
+  - `test_production_requires_database_url`: Verified `RuntimeError` when `PRODUCTION=True` without `DATABASE_URL`.
+  - `test_sql_translation_handles_placeholders_email_and_pragmas`: Verified `?` -> `%s` outside quotes, `LOWER(email)`, `BEGIN`, and `PRAGMA` handling.
+  - `test_postgres_schema_contains_required_tables_and_indexes`: Verified `schema_migrations`, `users_email_lower_idx`, `records`, `campus_locations`, `tasks_v2`.
+  - `test_vercel_wsgi_entrypoint_imports_without_starting_server`: Verified `app.py` exports `app` and serves `/login` (`200`).
+
+## 2026-12-01 Mobile UI V2 & Transaction Timestamp Regression Run
+- **Command**: `.\.venv\Scripts\python.exe -m pytest`
+- **Result**: `151 passed in 20.56s` (0 failed, 0 skipped).
+- **Added Coverage (`tests/test_smart_commute_v2.py`)**:
+  - `test_mobile_ui_v2_shell_schedule_overview_and_tx_timestamps`: Verified `#mobile-more-sheet`, removal of `Tasks & Deadlines`, `CLASS IN PROGRESS`, and `#btn-add-transaction` redundancies, mobile Schedule daily agenda (`#sched-agenda-panel`, `.day-strip`, `#class-detail-modal`), deterministic newest-first transaction ordering across same-day transactions (`2:30 PM` before `9:00 AM` before `2025-10-01`), unfabricated legacy timestamps (`timeLabel == ''`), and timestamp preservation after `transaction-revise` across app restart.
+- **Interactive browser QA**: Not executed in this session (Chrome remote debugging / `DevToolsActivePort` not active).
+
+## 2026-12-01 Production PostgreSQL & Vercel Readiness Regression Run
+- **Command**: `.\.venv\Scripts\python.exe -m pytest`
+- **Result**: `155 passed, 1 skipped in 18.32s` (0 failed; `test_live_postgres_store_roundtrip` skipped pending `TEST_DATABASE_URL`).
+- **Added Coverage (`tests/test_postgres_compat.py`)**:
+  - `test_production_requires_database_url`: Verified `RuntimeError` when `PRODUCTION=True` without `DATABASE_URL`.
+  - `test_sql_translation_handles_placeholders_email_and_pragmas`: Verified `?` -> `%s` outside quotes, `LOWER(email)`, `BEGIN`, and `PRAGMA` handling.
+  - `test_postgres_schema_contains_required_tables_and_indexes`: Verified `schema_migrations`, `users_email_lower_idx`, `records`, `campus_locations`, `tasks_v2`.
+  - `test_vercel_wsgi_entrypoint_imports_without_starting_server`: Verified `app.py` exports `app` and serves `/login` (`200`).
+
+## 2026-12-01 Global Offline Header & Commute Expense Linking Regression Run
+- **Command**: `.\.venv\Scripts\python.exe -m pytest`
+- **Result**: `150 passed in 15.68s` (0 failed, 0 skipped).
+- **Added Coverage (`tests/test_smart_commute_v2.py`)**:
+  - `test_header_offline_popover_and_no_permanent_footer`: Verified `#sync-status`, `#sync-popover`, and `#enable-offline` are in the shared header across `/app`, `/app/tasks`, `/app/finances`, `/app/grades`, and `/app/settings`, and the permanent bottom `<div class="notice">` footer is removed.
+  - `test_commute_expense_linking_duplicate_guard_edit_void_and_rollback`: Verified insufficient wallet balance rollback, funded budget warning guard, atomic `commuteSessionId` linkage, Overview `Transportation expense logged` confirmation + hidden `#sc-open-expense-modal`, descriptive Recent Activity (`Transportation expense — ₱25.00`), idempotent retry vs duplicate rejection, cross-user isolation, transaction edit propagation (`PHP 35.00`), voiding reset & re-logging, and independent expense logging for separate commute sessions.
+- **Interactive browser QA**: Not executed in this session (Chrome remote debugging / `DevToolsActivePort` not active).
+
+## 2026-12-01 Production PostgreSQL & Vercel Readiness Regression Run
+- **Command**: `.\.venv\Scripts\python.exe -m pytest`
+- **Result**: `155 passed, 1 skipped in 18.32s` (0 failed; `test_live_postgres_store_roundtrip` skipped pending `TEST_DATABASE_URL`).
+- **Added Coverage (`tests/test_postgres_compat.py`)**:
+  - `test_production_requires_database_url`: Verified `RuntimeError` when `PRODUCTION=True` without `DATABASE_URL`.
+  - `test_sql_translation_handles_placeholders_email_and_pragmas`: Verified `?` -> `%s` outside quotes, `LOWER(email)`, `BEGIN`, and `PRAGMA` handling.
+  - `test_postgres_schema_contains_required_tables_and_indexes`: Verified `schema_migrations`, `users_email_lower_idx`, `records`, `campus_locations`, `tasks_v2`.
+  - `test_vercel_wsgi_entrypoint_imports_without_starting_server`: Verified `app.py` exports `app` and serves `/login` (`200`).
+
+## 2026-12-01 Mobile UI V2 & Transaction Timestamp Regression Run
+- **Command**: `.\.venv\Scripts\python.exe -m pytest`
+- **Result**: `151 passed in 20.56s` (0 failed, 0 skipped).
+- **Added Coverage (`tests/test_smart_commute_v2.py`)**:
+  - `test_mobile_ui_v2_shell_schedule_overview_and_tx_timestamps`: Verified `#mobile-more-sheet`, removal of `Tasks & Deadlines`, `CLASS IN PROGRESS`, and `#btn-add-transaction` redundancies, mobile Schedule daily agenda (`#sched-agenda-panel`, `.day-strip`, `#class-detail-modal`), deterministic newest-first transaction ordering across same-day transactions (`2:30 PM` before `9:00 AM` before `2025-10-01`), unfabricated legacy timestamps (`timeLabel == ''`), and timestamp preservation after `transaction-revise` across app restart.
+- **Interactive browser QA**: Not executed in this session (Chrome remote debugging / `DevToolsActivePort` not active).
+
+## 2026-12-01 Production PostgreSQL & Vercel Readiness Regression Run
+- **Command**: `.\.venv\Scripts\python.exe -m pytest`
+- **Result**: `155 passed, 1 skipped in 18.32s` (0 failed; `test_live_postgres_store_roundtrip` skipped pending `TEST_DATABASE_URL`).
+- **Added Coverage (`tests/test_postgres_compat.py`)**:
+  - `test_production_requires_database_url`: Verified `RuntimeError` when `PRODUCTION=True` without `DATABASE_URL`.
+  - `test_sql_translation_handles_placeholders_email_and_pragmas`: Verified `?` -> `%s` outside quotes, `LOWER(email)`, `BEGIN`, and `PRAGMA` handling.
+  - `test_postgres_schema_contains_required_tables_and_indexes`: Verified `schema_migrations`, `users_email_lower_idx`, `records`, `campus_locations`, `tasks_v2`.
+  - `test_vercel_wsgi_entrypoint_imports_without_starting_server`: Verified `app.py` exports `app` and serves `/login` (`200`).
