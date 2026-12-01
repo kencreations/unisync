@@ -19,6 +19,15 @@ def stamp(data: dict, old=None) -> dict:
     return dict(data, createdAt=(old or {}).get('createdAt',now()), updatedAt=now(), schemaVersion=2)
 
 def read_state(store, uid: str) -> dict:
+    if hasattr(store, 'connect'):
+        # One owner-scoped snapshot, rather than a new Neon connection per collection.
+        import json
+        raw = {name: {} for name in COLLECTIONS}
+        with store.connect() as db:
+            for row in db.execute('SELECT kind,id,data FROM records WHERE uid=?', (uid,)):
+                if row['kind'] in raw:
+                    raw[row['kind']][row['id']] = dict(json.loads(row['data']), id=row['id'])
+        return normalize(raw)
     raw = {name:{x['id']:x for x in store.list(uid,name)} for name in COLLECTIONS}
     return normalize(raw)
 

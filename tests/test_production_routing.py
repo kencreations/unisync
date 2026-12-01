@@ -76,3 +76,24 @@ def test_register_login_dashboard_and_api_refresh(production):
                  '/app/planner', '/app/ai', '/app/analytics', '/app/settings', '/api/v2/state'):
         for _ in range(2):
             assert client.get(path).status_code == 200, path
+
+
+def test_dashboard_snapshot_uses_one_owner_scoped_connection(production, monkeypatch):
+    from contextlib import contextmanager
+    from app.services.v2_store import read_state
+    store = production.extensions['store']
+    store.save_profile('owner', {})
+    store.save_profile('other', {})
+    own = store.add('owner', 'tasks', {'title': 'Own synthetic task'})
+    other = store.add('other', 'tasks', {'title': 'Other synthetic task'})
+    calls = []
+    connect = store.connect
+    @contextmanager
+    def counted():
+        calls.append(True)
+        with connect() as db:
+            yield db
+    monkeypatch.setattr(store, 'connect', counted)
+    state = read_state(store, 'owner')
+    assert own in state['tasks'] and other not in state['tasks']
+    assert len(calls) == 1
