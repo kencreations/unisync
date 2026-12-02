@@ -5,7 +5,11 @@ from flask import Flask, session, request, abort, g, render_template
 from .config import Config
 
 def create_app(test_config=None):
+    from time import perf_counter
+    started = perf_counter()
     app = Flask(__name__)
+    from .telemetry import install
+    install(app)
     app.config.from_object(Config)
     if test_config: app.config.update(test_config)
     if not app.config['SECRET_KEY']:
@@ -116,4 +120,5 @@ def create_app(test_config=None):
     def error(exc):
         if request.path.startswith('/api/') or request.is_json: return {'error': exc.description}, exc.code
         return render_template('errors/error.html', error=exc), exc.code
+    app.extensions['init_ms'] = (perf_counter() - started) * 1000
     return app

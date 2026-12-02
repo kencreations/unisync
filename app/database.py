@@ -309,11 +309,17 @@ class PostgresConnection:
         if translated is None:
             return _NoOpCursor()
         import psycopg
+        from time import perf_counter
+        from app.telemetry import measure
+        started = perf_counter()
         try:
             return self._conn.execute(translated, params)
         except psycopg.IntegrityError as exc:
             # Existing callers share the DB-API integrity error contract.
             raise sqlite3.IntegrityError('Database integrity constraint rejected the operation.') from exc
+        finally:
+            measure('db_queries')
+            measure('db_query', started)
 
     def executemany(self, sql, seq_of_params):
         translated = _translate_sql(sql)
@@ -346,20 +352,32 @@ class PostgresStore:
         import psycopg
         from psycopg.rows import dict_row
         from urllib.parse import urlsplit
+        from time import perf_counter
+        from flask import g, has_request_context
+        from app.telemetry import measure
         tls={} if urlsplit(self.dsn).hostname in ('localhost','127.0.0.1','::1') else {'sslmode':'require'}
-        conn = psycopg.connect(self.dsn, row_factory=dict_row, connect_timeout=10, prepare_threshold=None, **tls)
+        scoped = has_request_context()
+        connections = g.setdefault('_postgres_connections', {}) if scoped else {}
+        conn = connections.get(id(self))
+        if conn is None or conn.closed:
+            started = perf_counter()
+            conn = psycopg.connect(self.dsn, row_factory=dict_row, connect_timeout=10,
+                                   prepare_threshold=None, autocommit=True, **tls)
+            measure('db_connections')
+            measure('db_connect', started)
+            connections[id(self)] = conn
         try:
-            conn.execute("SET LOCAL statement_timeout = '25000ms'")
-            yield PostgresConnection(conn)
-            conn.commit()
+            # Each unit of work retains its commit/rollback boundary. Nested calls
+            # use psycopg savepoints rather than committing an outer transaction.
+            with conn.transaction():
+                db = PostgresConnection(conn)
+                db.execute("SET LOCAL statement_timeout = '25000ms'")
+                yield db
         except psycopg.IntegrityError as exc:
-            conn.rollback()
             raise sqlite3.IntegrityError('Database integrity constraint rejected the transaction.') from exc
-        except Exception:
-            conn.rollback()
-            raise
         finally:
-            conn.close()
+            if not scoped:
+                conn.close()
 
     def _ensure_schema(self):
         with self.connect() as db:

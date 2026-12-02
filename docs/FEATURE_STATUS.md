@@ -28,3 +28,16 @@ No production data reset. No Git metadata exists in this checkout. See TEST_REPO
 - Local regression: **158 passed, 2 skipped in 18.21s**. Both skips require TEST_DATABASE_URL on a disposable separate Neon endpoint. The WSGI test uses a temporary SQLite database and never opens personal records.
 - Live connection/schema/build verification is pending: the workspace .env exists but is empty at the latest check. No production writes or personal-data import performed. No GitHub push yet; external Google/SMTP end-to-end tests remain pending.
 - Audited all 4 fetched published commits (457 unique blob/path pairs): no private-key, credential-bearing PostgreSQL URL, or GitHub-token pattern matches. The private tests/fixtures/download.pdf was already in origin/main history. Removed it from current tracking while retaining the local file; historical removal requires separately authorized history rewriting. No new private data is staged. Pattern scanning is not a guarantee that arbitrary secrets are absent.
+
+
+## 2026-12-02 resumed production checkpoint
+- Commit 7789d8c is committed, pushed to main and successfully deployed by Vercel; working tree was clean on resume. No interrupted changes were lost.
+- Single-query owner-scoped read_state optimization and query-count/isolation regression are present. Latest full suite: 163 passed, 2 isolated-PostgreSQL tests skipped.
+- Live HTTP checks completed: all nine dashboard modules and API state returned 200 on navigation and repeat GET; logout redirects to login; fresh session/password login retained the imported synthetic schedule. Earlier live registration and full mandatory onboarding also passed. Browser landing-to-login navigation was verified.
+- Next: browser module interactions, actual persistent synthetic academic/grade/finance/commute operations, measured cold/warm timings, offline and mobile checks. No destructive production tests, personal-data imports, database resets, or Android work.
+- Per-request timings/connection counts and external integration checks are not yet established. HTTP route checks alone are not claimed as full browser functionality verification.
+
+
+### Request-scoped connection milestone (2026-12-02, pending commit)
+Observed live baseline on 7789d8c: dashboard 9590 ms / 9266 ms; state API 7088 ms (client wall time). Browser verified authenticated overview, notifications, imported schedule, Manage Subjects, and creation of a task with two subtasks. No console errors observed on overview.
+Implemented one PostgreSQL connection per request with independent transaction contexts and nested savepoints; teardown closes connections. Added privacy-safe Server-Timing measurements for app init, first-instance request, connection/query timing and counts. No SQL or credentials are logged. Added request-isolation, rollback-boundary and telemetry tests. Next: deploy and measure, then continue browser/finance/grade/commute/offline checks.

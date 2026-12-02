@@ -190,3 +190,16 @@ Live baseline: /, /login, /signup, /app and /api/v2/state all returned HTML 404 
 Added HTTPS production-entrypoint regressions covering landing/auth, registration and login, onboarding enforcement, dashboard refreshes, API auth/404s, static assets, service worker and manifest. Fixed PostgreSQL instr/percent-literal adaptation and replaced SQLite-only upload rowid ordering with a migration-added timestamp (schema v3); existing uploads and records are retained. Both existing Neon endpoints passed read-only connectivity checks. Live post-deployment verification will be recorded after deployment.
 
 Live follow-up: registration and full onboarding succeeded, but dashboard GET exceeded the 45-second HTTP test timeout. Found one Neon connection per collection in read_state; replaced with one owner-scoped snapshot query. Isolation/query-count regression added. Rechecking the deployed dashboard after this correction.
+
+
+## 2026-12-02 resumed production checkpoint
+- Commit 7789d8c is committed, pushed to main and successfully deployed by Vercel; working tree was clean on resume. No interrupted changes were lost.
+- Single-query owner-scoped read_state optimization and query-count/isolation regression are present. Latest full suite: 163 passed, 2 isolated-PostgreSQL tests skipped.
+- Live HTTP checks completed: all nine dashboard modules and API state returned 200 on navigation and repeat GET; logout redirects to login; fresh session/password login retained the imported synthetic schedule. Earlier live registration and full mandatory onboarding also passed. Browser landing-to-login navigation was verified.
+- Next: browser module interactions, actual persistent synthetic academic/grade/finance/commute operations, measured cold/warm timings, offline and mobile checks. No destructive production tests, personal-data imports, database resets, or Android work.
+- Per-request timings/connection counts and external integration checks are not yet established. HTTP route checks alone are not claimed as full browser functionality verification.
+
+
+### Request-scoped connection milestone (2026-12-02, pending commit)
+Observed live baseline on 7789d8c: dashboard 9590 ms / 9266 ms; state API 7088 ms (client wall time). Browser verified authenticated overview, notifications, imported schedule, Manage Subjects, and creation of a task with two subtasks. No console errors observed on overview.
+Implemented one PostgreSQL connection per request with independent transaction contexts and nested savepoints; teardown closes connections. Added privacy-safe Server-Timing measurements for app init, first-instance request, connection/query timing and counts. No SQL or credentials are logged. Added request-isolation, rollback-boundary and telemetry tests. Next: deploy and measure, then continue browser/finance/grade/commute/offline checks.

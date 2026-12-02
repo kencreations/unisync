@@ -60,3 +60,16 @@ After deploying, check `/login`, `/static/css/app.css` (or an asset referenced b
 Production uploads are capped at 4 MiB plus bounded multipart overhead, under Vercel's default 4.5 MB body limit. Local uploads remain 10 MiB. Digital PDFs work; scanned-document OCR engines are local-only dependencies and manual correction remains necessary on Vercel. There is no permanent background worker in this deployment. Large account exports can also encounter Vercel's response limit.
 
 References: [Flask on Vercel](https://vercel.com/docs/frameworks/backend/flask), [function payload limits](https://vercel.com/docs/errors/function_payload_too_large), [Neon pooling](https://neon.com/docs/connect/connection-pooling).
+
+
+## 2026-12-02 resumed production checkpoint
+- Commit 7789d8c is committed, pushed to main and successfully deployed by Vercel; working tree was clean on resume. No interrupted changes were lost.
+- Single-query owner-scoped read_state optimization and query-count/isolation regression are present. Latest full suite: 163 passed, 2 isolated-PostgreSQL tests skipped.
+- Live HTTP checks completed: all nine dashboard modules and API state returned 200 on navigation and repeat GET; logout redirects to login; fresh session/password login retained the imported synthetic schedule. Earlier live registration and full mandatory onboarding also passed. Browser landing-to-login navigation was verified.
+- Next: browser module interactions, actual persistent synthetic academic/grade/finance/commute operations, measured cold/warm timings, offline and mobile checks. No destructive production tests, personal-data imports, database resets, or Android work.
+- Per-request timings/connection counts and external integration checks are not yet established. HTTP route checks alone are not claimed as full browser functionality verification.
+
+
+### Request-scoped connection milestone (2026-12-02, pending commit)
+Observed live baseline on 7789d8c: dashboard 9590 ms / 9266 ms; state API 7088 ms (client wall time). Browser verified authenticated overview, notifications, imported schedule, Manage Subjects, and creation of a task with two subtasks. No console errors observed on overview.
+Implemented one PostgreSQL connection per request with independent transaction contexts and nested savepoints; teardown closes connections. Added privacy-safe Server-Timing measurements for app init, first-instance request, connection/query timing and counts. No SQL or credentials are logged. Added request-isolation, rollback-boundary and telemetry tests. Next: deploy and measure, then continue browser/finance/grade/commute/offline checks.
