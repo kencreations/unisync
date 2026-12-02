@@ -69,3 +69,26 @@ def test_performance_headers_contain_no_credentials(tmp_path):
     assert 'first_request;desc="false"' in second
     assert 'must-not-appear' not in first
     assert 'db_connections;desc="0"' in first
+
+
+def test_atomic_updates_write_only_changed_records(tmp_path, monkeypatch):
+    from app.database import SQLiteStore
+    store = SQLiteStore(tmp_path / 'changes.sqlite')
+    store.save_profile('synthetic', {})
+    key = store.add('synthetic', 'tasks', {'title': 'Before'})
+    store.atomic_v2('synthetic', lambda state: None)  # Persist normalized defaults once.
+    statements = []
+    connect = store.connect
+    @contextmanager
+    def traced():
+        with connect() as db:
+            db.set_trace_callback(statements.append)
+            yield db
+    monkeypatch.setattr(store, 'connect', traced)
+    store.atomic_v2('synthetic', lambda state: state['tasks'][key].update(title='After'))
+    writes = [sql for sql in statements if sql.startswith('INSERT INTO records')]
+    assert len(writes) == 1
+    assert store.list('synthetic', 'tasks')[0]['title'] == 'After'
+    statements.clear()
+    store.atomic_v2('synthetic', lambda state: None)
+    assert not any(sql.startswith('INSERT INTO records') for sql in statements)

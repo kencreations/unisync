@@ -114,6 +114,8 @@ class SQLiteStore:
                 for key in raw[kind].keys() - records.keys():
                     db.execute('DELETE FROM records WHERE uid=? AND kind=? AND id=?', (uid, kind, key))
                 for key, value in records.items():
+                    if raw[kind].get(key) == value:
+                        continue
                     db.execute('INSERT INTO records VALUES(?,?,?,?) ON CONFLICT(uid,kind,id) DO UPDATE SET data=excluded.data',
                                (uid, kind, key, json.dumps(value)))
             profile.update(profile_update or {})
@@ -446,6 +448,8 @@ class PostgresStore:
                 for key in raw[kind].keys() - records.keys():
                     db.execute('DELETE FROM records WHERE uid=? AND kind=? AND id=?', (uid, kind, key))
                 for key, value in records.items():
+                    if raw[kind].get(key) == value:
+                        continue
                     db.execute(
                         'INSERT INTO records(uid,kind,id,data) VALUES(?,?,?,?) '
                         'ON CONFLICT(uid,kind,id) DO UPDATE SET data=EXCLUDED.data',
