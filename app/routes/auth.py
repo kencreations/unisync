@@ -56,8 +56,8 @@ def password_login():
     with store().connect() as db:
         row = db.execute('SELECT * FROM users WHERE email=?', (email,)).fetchone()
         if not row or not row['password_hash']:
-            if not current_app.extensions['legacy_store'].ready:
-                return {'error': 'Email or password is incorrect.'}, 401
+            if not current_app.config.get('LEGACY_FIREBASE_IMPORT_ENABLED') or not current_app.extensions['legacy_store'].ready:
+                return {'error': 'Email or password is incorrect. If you registered with Google, use Google sign-in.'}, 401
             return {'firebaseRequired': True}
         if not check_password_hash(row['password_hash'], password):
             return {'error': 'Email or password is incorrect.'}, 401
@@ -68,6 +68,7 @@ def session_login():
     from firebase_admin import auth
     from firebase_admin.exceptions import FirebaseError
     from google.auth.exceptions import DefaultCredentialsError
+    from app.services.identity_service import IdentityConflict
     if not rate_limit():
         return {'error': 'Too many attempts. Try again in five minutes.'}, 429
     started = time.perf_counter()
@@ -78,7 +79,8 @@ def session_login():
         started = time.perf_counter()
     if not current_app.extensions['legacy_store'].ready:
         return {'error': 'Firebase setup is required for Google and legacy sign-in.'}, 503
-    token = json_object().get('idToken')
+    payload = json_object()
+    token = payload.get('idToken')
     if not isinstance(token, str) or len(token) > 20000:
         return {'error': 'A valid sign-in token is required.'}, 400
     try:
@@ -96,35 +98,9 @@ def session_login():
         mark('verify_token')
         if not -30 <= time.time()-decoded.get('auth_time', 0) <= 300:
             return {'error': 'Please sign in again.'}, 401
-        uid = decoded['uid']
-        google_id = (decoded.get('firebase', {}).get('identities', {}).get('google.com') or [None])[0]
-        if google_id and not decoded.get('email_verified'):
-            return {'error': 'Google must provide a verified email address.'}, 401
-        email = decoded.get('email') or None
-        if email:
-            with store().connect() as db:
-                existing = db.execute('SELECT uid FROM users WHERE email=? AND uid!=?', (email, uid)).fetchone()
-            if existing:
-                return {'error': 'This email already belongs to another account. Use your original sign-in method (email and password); accounts were not merged.'}, 409
-        profile = store().profile(uid)
+        from app.services.identity_service import resolve_identity, IdentityConflict
+        uid, profile = resolve_identity(store(), decoded, payload.get('linkPassword'))
         mark('lookup')
-        if not profile and current_app.config.get('LEGACY_FIREBASE_IMPORT_ENABLED'):
-            profile = current_app.extensions['legacy_store'].profile(uid)
-            if profile:
-                profile = dict(profile, migration_pending=True)
-                store().save_profile(uid, profile)
-        mark('legacy_import')
-        if not profile:
-            name = decoded.get('name', '').strip()
-            parts = name.rsplit(' ', 1)
-            profile = {'name': name, 'first_name': parts[0] if len(parts)==2 else '',
-                       'last_name': parts[1] if len(parts)==2 else '',
-                       'email': decoded.get('email', ''), 'email_verified': bool(decoded.get('email_verified')),
-                       'onboarding_complete': False, 'onboarding_step': 1, 'onboarding_version': 2}
-            store().save_profile(uid, profile)
-        with store().connect() as db:
-            db.execute('UPDATE users SET email=?,google_id=COALESCE(?,google_id) WHERE uid=?',
-                       (decoded.get('email') or None, google_id, uid))
         mark('save_identity')
         response = start_session(uid, profile)
         mark('session')
@@ -132,6 +108,8 @@ def session_login():
         if current_app.config.get('AUTH_TIMING_LOGS'):
             current_app.logger.info('auth timings_ms=%s', timings)
         return response
+    except IdentityConflict as exc:
+        return {'error': str(exc), 'code': exc.code, 'linkRequired': exc.code == 'LINK_REQUIRED'}, exc.status
     except sqlite3.IntegrityError:
         return {'error': 'This identity belongs to another account. Use the original sign-in method; accounts were not merged.'}, 409
     except DefaultCredentialsError:

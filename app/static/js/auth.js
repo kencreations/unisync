@@ -8,6 +8,37 @@ const formBtn = form?.querySelector('button');
 let modules;
 let formBusy = false;
 let googleBusy = false;
+let pendingGoogleToken = null;
+let authAttempt = 0;
+const recovery = document.querySelector('#account-recovery');
+const linkForm = document.querySelector('#link-form');
+function clearRecovery() {
+  pendingGoogleToken = null;
+  if (recovery) recovery.hidden = true;
+  linkForm?.reset();
+  if (status) status.textContent = '';
+}
+function showRecovery(error) {
+  if (!recovery) return;
+  recovery.hidden = false;
+  document.querySelector('#link-message').textContent = error.message;
+  linkForm.hidden = !error.linkRequired;
+  if (status) status.textContent = '';
+}
+document.querySelector('#cancel-link')?.addEventListener('click', clearRecovery);
+form?.addEventListener('input', () => { if (!formBusy && !googleBusy && status) status.textContent = ''; });
+linkForm?.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (formBusy || googleBusy || !pendingGoogleToken) return;
+  setFormLoading('Verifying ownership and connecting Google…');
+  const button = linkForm.querySelector('button'); button.disabled = true;
+  try {
+    const result = await post('/auth/session', {idToken: pendingGoogleToken, linkPassword: new FormData(linkForm).get('linkPassword')});
+    pendingGoogleToken = null; linkForm.reset();
+    location.assign(result.redirect);
+  } catch (error) { showRecovery(error); }
+  finally { button.disabled = false; setFormIdle(); }
+});
 
 function setFormLoading(message) {
   formBusy = true;
@@ -48,16 +79,27 @@ async function sdk() {
   return timeout(modules, 15000);
 }
 
-async function completeGoogle(user, client) {
+async function completeGoogle(user, client, attempt = authAttempt) {
+  const idToken = await user.getIdToken();
+  if (attempt !== authAttempt) return;
   if (status) status.textContent = 'Verifying your account and opening your workspace…';
-  const result = await client.post('/auth/session', {idToken: await user.getIdToken()});
   sessionStorage.removeItem('unisync-google-pending');
-  location.assign(result.redirect);
+  try {
+    const result = await post('/auth/session', {idToken});
+    if (attempt === authAttempt) location.assign(result.redirect);
+  } catch (error) {
+    if (attempt !== authAttempt) return;
+    if (error.code === 'LINK_REQUIRED' || error.code === 'RECOVERY_REQUIRED' || error.code === 'IDENTITY_CONFLICT') {
+      pendingGoogleToken = idToken;
+      showRecovery(error);
+    } else throw error;
+  }
 }
 
 form?.addEventListener('submit', async event => {
   event.preventDefault();
-  if (formBusy) return;
+  if (formBusy || googleBusy) return;
+  const attempt = ++authAttempt; clearRecovery();
   setFormLoading('Connecting securely…');
   try {
     const data = new FormData(form);
@@ -92,12 +134,10 @@ form?.addEventListener('submit', async event => {
     const [client, firebase] = await sdk();
     await timeout(client.prepare());
     const result = await timeout(firebase.signInWithEmailAndPassword(client.auth, email, password));
-    await completeGoogle(result.user, client);
+    await completeGoogle(result.user, client, attempt);
   } catch (error) {
     if (status) {
-      status.textContent = error.code
-        ? 'Sign-in failed. Check your details and try again. (' + error.code + ')'
-        : error.message;
+      status.textContent = error.message || 'Sign-in failed. Check your details and try again.';
     }
   } finally {
     setFormIdle();
@@ -105,7 +145,8 @@ form?.addEventListener('submit', async event => {
 });
 
 googleBtn?.addEventListener('click', async () => {
-  if (googleBusy) return;
+  if (googleBusy || formBusy) return;
+  authAttempt++; clearRecovery();
   setGoogleLoading('Opening Google sign-in…');
   try {
     const [client, firebase] = await sdk();
@@ -152,7 +193,8 @@ async function resumeGoogle() {
     return;
   }
 
-  // Only show Google loading on Google button, DO NOT disable regular form!
+  const attempt = authAttempt;
+  // Resolve only this redirect attempt; a later password submission supersedes it.
   setGoogleLoading('Completing Google sign-in…');
   try {
     const [client, firebase] = await sdk();
@@ -164,7 +206,7 @@ async function resumeGoogle() {
       if (status) status.textContent = '';
       return;
     }
-    await completeGoogle(result.user, client);
+    await completeGoogle(result.user, client, attempt);
   } catch (error) {
     sessionStorage.removeItem('unisync-google-pending');
     // If not user-initiated or failed iframe, log quietly and don't alarm user
